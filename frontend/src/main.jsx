@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import './style.css';
 import Knowledge from './Knowledge.jsx';
+import Recorder from './Recorder.jsx';
 const states={running:'Работает',idle:'Завершил ход',aborted:'Прерван',unknown:'Нет данных',unconfirmed:'Нет свежего подтверждения'};
 const toolStates={running:'выполняется',completed:'завершён'},agentOrder=(a,b)=>a.name.localeCompare(b.name,'ru')||a.id.localeCompare(b.id),taskText=agent=>agent.task||agent.task_id&&`Ход Codex ${agent.task_id.slice(0,8)}`||`Ход Codex ${agent.id.slice(0,8)}`;
 const safeName=name=>/^[\w.-]+$/.test(name)?name:'неизвестное имя';
@@ -160,11 +161,12 @@ const clientNames={codex:'Codex',claude:'Claude Code',cursor:'Cursor'};
 const adapterStates={observed:'Найдены записи',not_found:'Записей нет',needs_scope:'Требуется привязка рабочей области'};
 const eventNames={user:'Сообщение пользователя',assistant:'Сообщение агента',system:'Служебное событие',progress:'Прогресс',tool_call:'Вызов инструмента',tool_result:'Результат инструмента',file_updated:'Изменение файла',codex_event:'Событие Codex'};
 function App(){
+ const [recording,setRecording]=useState(false);
  const [theme,setTheme]=useState(()=>localStorage.getItem('office-theme')||'dark');
  const [data,setData]=useState(null),[error,setError]=useState(''),[selected,setSelected]=useState(null),[client,setClient]=useState('all');
  const allSessions=data?.activity?.sessions||[],sessions=allSessions.filter(session=>client==='all'||session.client===client);
- const view=sessions.find(session=>session.id===selected)||sessions[0];
- useEffect(()=>{setSelected(previous=>sessions.some(session=>session.id===previous)?previous:sessions[0]?.id||null)},[data,client]);
+ const view=sessions.find(session=>session.id===selected)||(recording?null:sessions[0]);
+ useEffect(()=>{if(recording)return;setSelected(previous=>sessions.some(session=>session.id===previous)?previous:sessions[0]?.id||null)},[data,client,recording]);
  useEffect(()=>{document.documentElement.dataset.theme=theme;localStorage.setItem('office-theme',theme)},[theme]);
  useEffect(()=>{let stopped=false,timer,controller;
   async function poll(){controller=new AbortController();let timeout=setTimeout(()=>controller.abort(),8000);
@@ -174,11 +176,12 @@ function App(){
   return()=>{stopped=true;clearTimeout(timer);controller?.abort()};},[]);
  return <main><header><div><h1>ИИ-офис · {data?.project||'Рабочая область'}</h1><p role="status">{error||`Подключено · ${data?.observed_at?new Date(data.observed_at).toLocaleTimeString():'Загрузка'} · событий ${data?.revision??0}`}</p></div><button className="theme-toggle" onClick={()=>setTheme(theme==='dark'?'light':'dark')} aria-label={`Включить ${theme==='dark'?'светлую':'тёмную'} тему`}>{theme==='dark'?'☀ Светлая':'● Тёмная'}</button></header>
  {data&&<><p><code>{data.workspace}</code></p>{data.collection_error&&<p role="alert">Сбор данных временно недоступен. Показан последний снимок.</p>}<section><h2>Локальная активность</h2><p>История файлов текущей рабочей области. Недавние записи не подтверждают открытый клиент.</p>
- <div className="activity-controls"><label>Клиент <select aria-label="Клиент" value={client} onChange={event=>setClient(event.target.value)}><option value="all">Все</option>{Object.entries(clientNames).map(([key,name])=><option key={key} value={key}>{name} · {allSessions.filter(s=>s.client===key).length}</option>)}</select></label><label>Сессия <select aria-label="Сессия" value={view?.id||''} onChange={event=>setSelected(event.target.value)}>{sessions.length===0&&<option value="">Нет сессий</option>}{sessions.map(session=><option key={session.id} value={session.id}>{clientNames[session.client]} · {session.session_id.slice(-16)} · {session.last_seen?new Date(session.last_seen).toLocaleString('ru-RU'):'Нет времени'}</option>)}</select></label></div>
+ <div className="activity-controls"><label>Клиент <select disabled={recording} aria-label="Клиент" value={client} onChange={event=>setClient(event.target.value)}><option value="all">Все</option>{Object.entries(clientNames).map(([key,name])=><option key={key} value={key}>{name} · {allSessions.filter(s=>s.client===key).length}</option>)}</select></label><label>Сессия <select disabled={recording} aria-label="Сессия" value={recording?selected||'':view?.id||''} onChange={event=>setSelected(event.target.value)}>{recording&&selected&&!sessions.some(item=>item.id===selected)&&<option value={selected}>Записываемая сессия временно отсутствует</option>}{!recording&&sessions.length===0&&<option value="">Нет сессий</option>}{sessions.map(session=><option key={session.id} value={session.id}>{clientNames[session.client]} · {session.session_id.slice(-16)} · {session.last_seen?new Date(session.last_seen).toLocaleString('ru-RU'):'Нет времени'}</option>)}</select></label></div>
  <div className="activity-summary">{Object.entries(clientNames).map(([key,name])=><p key={key}><b>{name}</b> · {allSessions.filter(s=>s.client===key).length} сессий · {adapterStates[data.activity?.adapters.find(a=>a.client===key)?.status]||'Нет данных'}</p>)}</div>
  {data.activity?.adapters.some(a=>a.invalid_binding)&&<p role="status">OFFICE_CURSOR_PROJECT должен содержать одно имя каталога без пути.</p>}
  {view?<article><h3>{clientNames[view.client]} · <code>{view.session_id}</code></h3><p>Статус выполнения · {states[view.runtime_status]||'Неизвестен'}</p><p>Последняя запись · {view.last_seen?new Date(view.last_seen).toLocaleString('ru-RU'):'Нет времени'} · {view.recent?'За последние 2 минуты':'История'}</p><p>Наблюдение · {eventNames[view.last_event]||'Запись журнала'} · {view.evidence==='file_metadata'?'Метаданные файла':'Записи журнала'}</p>{view.parent&&<p>Родитель · <code>{view.parent}</code></p>}<p>Инструменты · {view.tools.join(', ')||'Нет данных'}</p>{view.caught_up===false&&<p role="status">Чтение журнала продолжается.</p>}</article>:<p>Подходящие сессии не найдены. Для Cursor без пути рабочей области в журнале задайте OFFICE_CURSOR_PROJECT при запуске веба.</p>}
  </section>
+ <Recorder session={view} sessions={allSessions} onRecordingChange={setRecording}/>
  {view?.client==='codex'&&<section><h2>Иерархия агентов и задач</h2><p>Наблюдаемые экземпляры выбранной сессии Codex и их родители.</p><AgentGraph key={view.id} agents={view.agents} roster={view.roster}/></section>}
  <Knowledge data={data.knowledge}/>
  <CapabilityMap inventory={data.inventory}/>

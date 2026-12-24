@@ -16,7 +16,7 @@
   "scripts": {
     "build:server": "tsc",
     "build": "npm run build:server && npm --prefix frontend run build && node scripts/copy-web.mjs",
-    "test": "npm run build:server && node --test node-tests/runtime.test.mjs node-tests/knowledge.test.mjs",
+    "test": "npm run build:server && node --test node-tests/runtime.test.mjs node-tests/knowledge.test.mjs node-tests/recording.test.mjs",
     "start": "node dist/cli.js",
     "prepack": "npm run build"
   },

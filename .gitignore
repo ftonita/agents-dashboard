@@ -1,0 +1,29 @@
+node_modules/
+dist/
+*.tgz
+*.log
+.DS_Store
+.env
+.env.*
+.runtime/
+.playwright-mcp/
+graphify-out/
+
+# Local workspace configuration and agent resources
+/.agents/
+/.codex/
+/AGENTS.md
+/office.toml
+/knowledge/
+/frontend/src/roleModels.json
+
+# Local Python compatibility tooling
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+/office/
+/tests/
+/requirements.txt
+/scripts/*.py
+/docs/legacy.md

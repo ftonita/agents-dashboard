@@ -5,6 +5,7 @@ import Knowledge from "./Knowledge.jsx";
 import Recorder, { AgentGlyph } from "./Recorder.jsx";
 import { clientNames, sessionLabels } from "./session-labels.mjs";
 import SessionSelect from "./SessionSelect.jsx";
+import CapabilityPreview from "./CapabilityPreview.jsx";
 const states = {
   running: "Работает",
   idle: "Завершил ход",
@@ -94,13 +95,22 @@ function CapabilityBadges({ agent }) {
   const items = [...skills, ...tools],
     [preview, setPreview] = useState(null),
     [pinned, setPinned] = useState(null),
+    triggers = React.useRef(new Map()),
+    closeTimer = React.useRef(null),
     signature = items
       .map((item) => `${item.key}:${item.relation}:${item.status || ""}`)
       .join("|");
   useEffect(() => {
     setPreview(null);
     setPinned(null);
-  }, [agent.task_id, agent.status]);
+  }, [agent.id]);
+  useEffect(() => {
+    if (agent.status !== "running") {
+      setPreview(null);
+      setPinned(null);
+    }
+  }, [agent.status]);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
   useEffect(() => {
     if (pinned && !items.some((item) => item.key === pinned)) setPinned(null);
     if (preview && !items.some((item) => item.key === preview))
@@ -108,10 +118,18 @@ function CapabilityBadges({ agent }) {
   }, [signature, pinned, preview]);
   const selected = items.find((item) => item.key === (pinned || preview)),
     panelId = `capability-${agent.id.replace(/[^\w-]/g, "-")}`;
-  if (agent.status !== "running" || !items.length) return null;
-  function close() {
+  const close = React.useCallback(() => {
+    clearTimeout(closeTimer.current);
     setPreview(null);
     setPinned(null);
+  }, []);
+  if (agent.status !== "running" || !items.length) return null;
+  function keepOpen() {
+    clearTimeout(closeTimer.current);
+  }
+  function leave() {
+    clearTimeout(closeTimer.current);
+    closeTimer.current = setTimeout(() => setPreview(null), 160);
   }
   function group(kind, label) {
     const grouped = items.filter((item) => item.kind === kind);
@@ -125,19 +143,22 @@ function CapabilityBadges({ agent }) {
               type="button"
               className={`cap-chip ${kind}-chip ${item.relation === "ссылка" ? "linked" : "called"} ${pinned === item.key ? "pinned" : ""}`}
               key={item.key}
-              aria-expanded={pinned === item.key}
+              ref={(node) => {
+                if (node) triggers.current.set(item.key, node);
+                else triggers.current.delete(item.key);
+              }}
+              aria-expanded={selected?.key === item.key}
               aria-controls={panelId}
-              onMouseEnter={() => setPreview(item.key)}
-              onMouseLeave={() => setPreview(null)}
-              onFocus={() => setPreview(item.key)}
-              onBlur={() => setPreview(null)}
-              onClick={() =>
-                setPinned((current) => {
-                  const next = current === item.key ? null : item.key;
-                  if (!next) setPreview(null);
-                  return next;
-                })
-              }
+              onMouseEnter={() => { keepOpen(); setPreview(item.key); }}
+              onMouseLeave={leave}
+              onFocus={() => { keepOpen(); setPreview(item.key); }}
+              onBlur={leave}
+              onClick={() => {
+                keepOpen();
+                const next = pinned === item.key ? null : item.key;
+                setPinned(next);
+                setPreview(next);
+              }}
             >
               <span>
                 <b>{item.name}</b> <span aria-hidden="true">→</span>{" "}
@@ -169,11 +190,13 @@ function CapabilityBadges({ agent }) {
       {group("skill", "Навыки")}
       {group("mcp", "MCP")}
       {selected && (
-        <div
-          className={`capability-preview ${pinned ? "is-pinned" : ""}`}
+        <CapabilityPreview
+          trigger={triggers.current.get(selected.key)}
+          pinned={Boolean(pinned)}
           id={panelId}
-          role="status"
-          aria-live="polite"
+          onDismiss={close}
+          onEnter={keepOpen}
+          onLeave={leave}
         >
           <div>
             <strong>
@@ -206,7 +229,7 @@ function CapabilityBadges({ agent }) {
             Нажмите бейдж, чтобы закрепить или снять панель. Escape закрывает
             её.
           </small>
-        </div>
+        </CapabilityPreview>
       )}
     </div>
   );
@@ -339,7 +362,8 @@ function GraphViewport({ children }) {
   const canvas = React.useRef(null),
     content = React.useRef(null),
     drag = React.useRef(null),
-    anchor = React.useRef(null);
+    anchor = React.useRef(null),
+    layout = React.useRef(null);
   const [size, setSize] = useState({ width: 1, height: 1 }),
     [viewport, setViewport] = useState({ width: 1, height: 1 });
   const [manualScale, setManualScale] = useState(1),
@@ -364,6 +388,7 @@ function GraphViewport({ children }) {
     const measure = () => {
       const node = canvas.current,
         tree = content.current;
+      if (!node.clientWidth || !node.clientHeight || !tree.offsetWidth || !tree.offsetHeight) return;
       setViewport((previous) =>
         previous.width === node.clientWidth &&
         previous.height === node.clientHeight
@@ -385,6 +410,7 @@ function GraphViewport({ children }) {
   }, []);
   React.useLayoutEffect(() => {
     const node = canvas.current;
+    if (viewport.width <= 1 || size.width <= 1) return;
     if (autoFit) {
       node.scrollLeft = (stageWidth - viewport.width) / 2;
       node.scrollTop = 0;
@@ -392,10 +418,14 @@ function GraphViewport({ children }) {
       const point = anchor.current;
       node.scrollLeft = contentLeft + point.x * scale - viewport.width / 2;
       node.scrollTop = contentTop + point.y * scale - viewport.height / 2;
+    } else if (layout.current) {
+      node.scrollLeft += contentLeft - layout.current.left;
+      node.scrollTop += contentTop - layout.current.top;
     } else {
       node.scrollLeft = 0;
       node.scrollTop = (stageHeight - viewport.height) / 2;
     }
+    layout.current = { left: contentLeft, top: contentTop };
     anchor.current = null;
   }, [
     scale,
@@ -404,14 +434,19 @@ function GraphViewport({ children }) {
     autoFit,
     viewport.width,
     viewport.height,
+    contentLeft,
+    contentTop,
+    size.width,
   ]);
   function zoom(next) {
+    next = Math.min(2.4, Math.max(0.05, next));
+    if (!autoFit && next === scale) return;
     const node = canvas.current;
     anchor.current = {
       x: (node.scrollLeft + viewport.width / 2 - contentLeft) / scale,
       y: (node.scrollTop + viewport.height / 2 - contentTop) / scale,
     };
-    setManualScale(Math.min(2.4, Math.max(0.05, next)));
+    setManualScale(next);
     setAutoFit(false);
   }
   function fitAll() {
@@ -428,7 +463,7 @@ function GraphViewport({ children }) {
     };
     node.addEventListener("wheel", wheel, { passive: false });
     return () => node.removeEventListener("wheel", wheel);
-  }, [scale, viewport.width, viewport.height, contentLeft]);
+  }, [scale, viewport.width, viewport.height, contentLeft, contentTop, autoFit]);
   function pointerDown(event) {
     if (
       event.pointerType !== "mouse" ||
@@ -763,7 +798,7 @@ function SessionOverview({ session, sessions }) {
             />
           </svg>
         ) : (
-          <p>Ожидаем события с отметками времени</p>
+          <p className="activity-empty">Ожидаем события с отметками времени</p>
         )}
         <footer>
           <span>

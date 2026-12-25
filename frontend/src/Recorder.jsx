@@ -496,9 +496,9 @@ export default function Recorder({
                 {capture.current ? "Запись идёт" : "Запишите взаимодействия"}
               </b>
               <span>
-                {capture.current
-                  ? `Действий · ${capture.current.steps.length} · можно переключиться во вкладку «Записи»`
-                  : "Выберите сессию и начните запись. Всё останется в памяти вкладки."}
+                {capture.current ? (
+                  <>Действий · <span className="capture-count">{capture.current.steps.length}</span> · можно переключиться во вкладку «Записи»</>
+                ) : "Выберите сессию и начните запись. Всё останется в памяти вкладки."}
               </span>
             </div>
             {capture.current ? (

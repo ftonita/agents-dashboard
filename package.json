@@ -1,6 +1,6 @@
 {
   "name": "agents-dashboard",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Local dashboard for viewing Codex, Claude Code and Cursor activity in one project",
   "type": "module",
   "license": "MIT",
@@ -16,7 +16,7 @@
   "scripts": {
     "build:server": "tsc",
     "build": "npm run build:server && npm --prefix frontend run build && node scripts/copy-web.mjs",
-    "test": "npm run build:server && node --test node-tests/runtime.test.mjs node-tests/knowledge.test.mjs node-tests/recording.test.mjs",
+    "test": "npm run build:server && node --test node-tests/runtime.test.mjs node-tests/knowledge.test.mjs node-tests/recording.test.mjs node-tests/layout.test.mjs",
     "start": "node dist/cli.js",
     "prepack": "npm run build"
   },

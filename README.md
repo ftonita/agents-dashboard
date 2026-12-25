@@ -27,14 +27,14 @@ npm exec --package=https://github.com/ftonita/agents-dashboard/releases/latest/d
 Конкретную версию можно установить по ссылке с её тегом.
 
 ```sh
-npm install -g https://github.com/ftonita/agents-dashboard/releases/download/v0.2.0/agents-dashboard.tgz
+npm install -g https://github.com/ftonita/agents-dashboard/releases/download/v0.2.1/agents-dashboard.tgz
 ```
 
 [Все выпуски](https://github.com/ftonita/agents-dashboard/releases) содержат архив `agents-dashboard.tgz` и файл `SHA256SUMS`. Для проверки перед установкой скачайте оба файла одного выпуска в пустой каталог.
 
 ```sh
-curl -fL -O https://github.com/ftonita/agents-dashboard/releases/download/v0.2.0/agents-dashboard.tgz
-curl -fL -O https://github.com/ftonita/agents-dashboard/releases/download/v0.2.0/SHA256SUMS
+curl -fL -O https://github.com/ftonita/agents-dashboard/releases/download/v0.2.1/agents-dashboard.tgz
+curl -fL -O https://github.com/ftonita/agents-dashboard/releases/download/v0.2.1/SHA256SUMS
 shasum -a 256 -c SHA256SUMS
 npm install -g ./agents-dashboard.tgz
 ```
@@ -71,8 +71,8 @@ port = 8000
 
 ```sh
 npm pack
-node scripts/verify-package.mjs ./agents-dashboard-0.2.0.tgz
-npm install -g ./agents-dashboard-0.2.0.tgz
+node scripts/verify-package.mjs ./agents-dashboard-0.2.1.tgz
+npm install -g ./agents-dashboard-0.2.1.tgz
 ```
 
 Пакет распространяется по [лицензии MIT](LICENSE).
@@ -81,7 +81,7 @@ npm install -g ./agents-dashboard-0.2.0.tgz
 
 Workflow `.github/workflows/npm.yml` запускается для pull request, пуша в `main` и тегов `v*`. На Node.js 24 он устанавливает зависимости обоих npm-проектов, выполняет тесты и `npm pack`. Сборка TypeScript и React выполняется через `prepack`. Проверка архива устанавливает его в отдельный каталог и запускает CLI и SDK. Готовые `agents-dashboard.tgz` и `SHA256SUMS` доступны в артефакте `release-package` каждого успешного запуска.
 
-Публикация GitHub Release запускается для стабильного тега вида `v0.2.0`, совпадающего с версией в `package.json`. Коммит тега должен входить в историю `main`. Отдельное задание получает проверенный архив, сверяет SHA-256 и создаёт релиз с архивом, контрольной суммой и описанием изменений. Опубликованные выпуски повторно не перезаписываются. Для выпуска используется встроенный `GITHUB_TOKEN` с правом `contents: write` только в задании релиза. Дополнительные секреты и авторизация npmjs не нужны.
+Публикация GitHub Release запускается для стабильного тега вида `v0.2.1`, совпадающего с версией в `package.json`. Коммит тега должен входить в историю `main`. Отдельное задание получает проверенный архив, сверяет SHA-256 и создаёт релиз с архивом, контрольной суммой и описанием изменений. Опубликованные выпуски повторно не перезаписываются. Для выпуска используется встроенный `GITHUB_TOKEN` с правом `contents: write` только в задании релиза. Дополнительные секреты и авторизация npmjs не нужны.
 
 Для текущей версии после успешной проверки коммита в `main` создайте соответствующий тег.
 
@@ -91,9 +91,9 @@ npm ci
 npm --prefix frontend ci
 npm test
 npm pack
-node scripts/verify-package.mjs ./agents-dashboard-0.2.0.tgz
-git tag v0.2.0
-git push origin v0.2.0
+node scripts/verify-package.mjs ./agents-dashboard-0.2.1.tgz
+git tag v0.2.1
+git push origin v0.2.1
 ```
 
 Для следующего релиза сначала измените версию через `npm version <версия> --no-git-tag-version`, закоммитьте оба корневых npm-манифеста в `main`, затем создайте тег с новой версией. Обычный пуш в `main` сохраняет артефакт проверки. Для исправления опубликованного выпуска создайте новую версию. Удаление workflow не удаляет существующие релизы. В npmjs пакет не публикуется, команда `npx agents-dashboard` для этого проекта не используется.
@@ -151,7 +151,7 @@ npm run build
 Для SDK установите пакет локально в проекте.
 
 ```sh
-npm install https://github.com/ftonita/agents-dashboard/releases/download/v0.2.0/agents-dashboard.tgz
+npm install https://github.com/ftonita/agents-dashboard/releases/download/v0.2.1/agents-dashboard.tgz
 ```
 
 После установки доступен экспорт с типами TypeScript. SDK синхронно добавляет одну строку в `.runtime/retrieval.jsonl` выбранного workspace. Текст, неизвестные поля и произвольные объекты отбрасываются. Передавайте безопасные непрозрачные идентификаторы, без секретов, имён людей, текста запросов или содержимого документов.

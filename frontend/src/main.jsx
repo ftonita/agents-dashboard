@@ -273,7 +273,10 @@ function AgentCard({ agent, byId, profile = false }) {
           <p className="agent-task">{task}</p>
         </>
       )}
-      <CapabilityBadges agent={agent} />
+      <details className="agent-capabilities">
+        <summary>Инструменты · {agent.tools.length}</summary>
+        <CapabilityBadges agent={agent} />
+      </details>
       {!profile && (
         <div className="agent-meta">
           <span>
@@ -295,6 +298,9 @@ function AgentCard({ agent, byId, profile = false }) {
       )}
       <details>
         <summary>Подробности</summary>
+        <p>
+          {agent.role} · {model || "Модель не задана"}
+        </p>
         <p>
           <code>{agent.id}</code>
         </p>
@@ -335,7 +341,7 @@ function GraphViewport({ children }) {
   const [size, setSize] = useState({ width: 1, height: 1 }),
     [viewport, setViewport] = useState({ width: 1, height: 1 });
   const [manualScale, setManualScale] = useState(1),
-    [autoFit, setAutoFit] = useState(true),
+    [autoFit, setAutoFit] = useState(false),
     [dragging, setDragging] = useState(false);
   const fit = Math.min(
     1,
@@ -351,6 +357,7 @@ function GraphViewport({ children }) {
     stageWidth = Math.max(viewport.width, size.width * scale + 48),
     stageHeight = Math.max(viewport.height, size.height * scale + 48);
   const contentLeft = (stageWidth - size.width * scale) / 2;
+  const contentTop = Math.max(24, (stageHeight - size.height * scale) / 2);
   React.useLayoutEffect(() => {
     const measure = () => {
       const node = canvas.current,
@@ -382,7 +389,10 @@ function GraphViewport({ children }) {
     } else if (anchor.current) {
       const point = anchor.current;
       node.scrollLeft = contentLeft + point.x * scale - viewport.width / 2;
-      node.scrollTop = 24 + point.y * scale - viewport.height / 2;
+      node.scrollTop = contentTop + point.y * scale - viewport.height / 2;
+    } else {
+      node.scrollLeft = 0;
+      node.scrollTop = (stageHeight - viewport.height) / 2;
     }
     anchor.current = null;
   }, [
@@ -397,7 +407,7 @@ function GraphViewport({ children }) {
     const node = canvas.current;
     anchor.current = {
       x: (node.scrollLeft + viewport.width / 2 - contentLeft) / scale,
-      y: (node.scrollTop + viewport.height / 2 - 24) / scale,
+      y: (node.scrollTop + viewport.height / 2 - contentTop) / scale,
     };
     setManualScale(Math.min(2.4, Math.max(0.05, next)));
     setAutoFit(false);
@@ -516,7 +526,11 @@ function GraphViewport({ children }) {
           <div
             className="graph-content"
             ref={content}
-            style={{ left: contentLeft, transform: `scale(${scale})` }}
+            style={{
+              left: contentLeft,
+              top: contentTop,
+              transform: `scale(${scale})`,
+            }}
           >
             {children}
           </div>
@@ -582,17 +596,19 @@ function AgentGraph({ agents, roster }) {
         </div>
       </GraphViewport>
       {uncertain.length > 0 && (
-        <div className="agent-pool uncertain-pool">
-          <h3>Статус требует подтверждения</h3>
+        <details className="agent-pool uncertain-pool">
+          <summary>Статус требует подтверждения · {uncertain.length}</summary>
+
           <div className="pool-grid">
             {uncertain.map((a) => (
               <AgentCard key={a.id} agent={a} byId={byId} />
             ))}
           </div>
-        </div>
+        </details>
       )}
-      <div className="agent-pool">
-        <h3>Свободные агенты</h3>
+      <details className="agent-pool">
+        <summary>Свободные агенты · {free.length}</summary>
+
         {free.length ? (
           <div className="pool-grid">
             {free.map((a) => (
@@ -602,7 +618,7 @@ function AgentGraph({ agents, roster }) {
         ) : (
           <p>Свободных агентов нет.</p>
         )}
-      </div>
+      </details>
     </div>
   );
 }
@@ -700,6 +716,102 @@ function ThemeGlyph({ dark }) {
     </svg>
   );
 }
+function SessionOverview({ session, sessions }) {
+  const events = session?.events || session?.tool_calls || [],
+    agents = session?.agents || [];
+  const times = events
+      .map((e) => Date.parse(e.timestamp))
+      .filter(Number.isFinite),
+    lo = Math.min(...times),
+    hi = Math.max(...times);
+  const bins = Array.from({ length: 24 }, () => 0);
+  for (const t of times)
+    bins[Math.min(23, Math.floor(((t - lo) / Math.max(1, hi - lo)) * 24))]++;
+  const peak = Math.max(1, ...bins),
+    points = bins
+      .map((n, i) => `${(i / 23) * 380},${76 - (n / peak) * 57}`)
+      .join(" ");
+  return (
+    <div className="overview-band">
+      <article className="activity-tile">
+        <div>
+          <h2>Активность сессии</h2>
+          <span>Последние события</span>
+        </div>
+        <strong>
+          {events.length}
+          <small> · событий</small>
+        </strong>
+        {times.length ? (
+          <svg
+            viewBox="0 0 380 90"
+            preserveAspectRatio="none"
+            role="img"
+            aria-label="Количество событий в 24 интервалах от первого до последнего события"
+          >
+            <path
+              d={`M0,90 L${points} L380,90Z`}
+              fill="currentColor"
+              opacity=".1"
+            />
+            <polyline
+              points={points}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+          </svg>
+        ) : (
+          <p>Ожидаем события с отметками времени</p>
+        )}
+        <footer>
+          <span>
+            {times.length
+              ? new Date(lo).toLocaleTimeString("ru-RU")
+              : "Нет данных"}
+          </span>
+          <span>
+            {times.length ? new Date(hi).toLocaleTimeString("ru-RU") : ""}
+          </span>
+        </footer>
+      </article>
+      {[
+        ["Агенты", agents.length, "Участники сессии"],
+        ["Инструменты", session?.tools?.length || 0, "Уникальные имена"],
+        ["Сессии", sessions.length, "В рабочей области"],
+      ].map(([label, n, detail], i) => (
+        <article className={`metric-tile metric-${i}`} key={label}>
+          <h2>{label}</h2>
+          <strong>{n}</strong>
+          <span>{detail}</span>
+          <div className="metric-symbol">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              {i === 0 ? (
+                <>
+                  <circle cx="9" cy="8" r="3" />
+                  <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" />
+                </>
+              ) : i === 1 ? (
+                <path d="m14 4 2 4 4 2a7 7 0 0 1-8 7l-6 5-4-4 5-6a7 7 0 0 1 7-8Zm-8 13-1 1" />
+              ) : (
+                <>
+                  <path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5" />
+                </>
+              )}
+            </svg>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 function App() {
   const [theme, setTheme] = useState(() => {
     try {
@@ -710,8 +822,32 @@ function App() {
       ? "dark"
       : "light";
   });
+  const [verticalRail, setVerticalRail] = useState(
+    () => window.matchMedia("(min-width:761px)").matches,
+  );
+  useEffect(() => {
+    const media = window.matchMedia("(min-width:761px)");
+    const sync = () => setVerticalRail(media.matches);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+  function openSection(id) {
+    setTab("live");
+    requestAnimationFrame(() => {
+      const section = document.getElementById(id);
+      if (section) {
+        section.open = true;
+        section.querySelector("summary")?.focus();
+        section.scrollIntoView({ block: "nearest" });
+      }
+    });
+  }
   const [recording, setRecording] = useState(false);
   const [tab, setTab] = useState("live");
+  useEffect(() => {
+    const surface = document.querySelector(".workspace-surface");
+    if (surface) surface.scrollTop = 0;
+  }, [tab]);
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [selected, setSelected] = useState(null),
@@ -768,36 +904,16 @@ function App() {
     };
   }, []);
   return (
-    <main>
-      <header className="office-header">
-        <div className="office-brand">
-          <SignalMark />
-          <div>
-            <span className="eyebrow">Agents Office / рабочая станция</span>
-            <h1>{data?.project || "Рабочая область"}</h1>
-            <p>Наблюдайте за работой агентов и исследуйте их взаимодействия.</p>
-          </div>
-        </div>
-        <div className="header-utilities">
-          <div className="connection-state" role="status">
-            {error ||
-              `Подключено · ${data?.observed_at ? new Date(data.observed_at).toLocaleTimeString() : "Загрузка"}`}
-          </div>
-          <button
-            className="theme-toggle"
-            aria-label={
-              theme === "dark"
-                ? "Включить светлую тему"
-                : "Включить тёмную тему"
-            }
-            title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          >
-            <ThemeGlyph dark={theme === "dark"} />
-          </button>
-        </div>
-      </header>
-      <nav className="board-tabs" role="tablist" aria-label="Режим доски">
+    <main className="app-frame">
+      <span className="rail-logo" title="Agents Office">
+        <SignalMark />
+      </span>
+      <nav
+        className="board-tabs"
+        role="tablist"
+        aria-orientation={verticalRail ? "vertical" : "horizontal"}
+        aria-label="Режим доски"
+      >
         {[
           ["live", "Live"],
           ["records", "Записи"],
@@ -812,7 +928,14 @@ function App() {
             onClick={() => setTab(key)}
             onKeyDown={(event) => {
               if (
-                ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)
+                [
+                  "ArrowLeft",
+                  "ArrowRight",
+                  "ArrowUp",
+                  "ArrowDown",
+                  "Home",
+                  "End",
+                ].includes(event.key)
               ) {
                 event.preventDefault();
                 const next =
@@ -828,6 +951,21 @@ function App() {
               }
             }}
           >
+            <span className="rail-glyph" aria-hidden="true">
+              {key === "live" ? (
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="5" width="18" height="15" rx="3" />
+                  <path d="M8 5V3m8 2V3m-6 7 6 3-6 3Z" />
+                </svg>
+              )}
+            </span>
             {title}
             {key === "live" && recording && (
               <span className="recording-indicator"> · запись</span>
@@ -835,189 +973,255 @@ function App() {
           </button>
         ))}
       </nav>
-      {data && (
-        <>
-          {data.collection_error && (
-            <p role="alert" className="notice">
-              Сбор данных временно недоступен. Показан последний снимок.
-            </p>
-          )}
-          <div hidden={tab !== "live"} className="session-toolbar">
-            <div className="activity-controls">
-              <label>
-                Клиент Live
-                <select
-                  disabled={recording}
-                  aria-label="Клиент Live"
-                  value={client}
-                  onChange={(event) => setClient(event.target.value)}
-                >
-                  <option value="all">Все клиенты</option>
-                  {Object.entries(clientNames).map(([key, name]) => (
-                    <option key={key} value={key}>
-                      {name} ·{" "}
-                      {allSessions.filter((s) => s.client === key).length}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Сессия Live
-                <select
-                  disabled={recording}
-                  aria-label="Сессия Live"
-                  value={recording ? selected || "" : view?.id || ""}
-                  onChange={(event) => setSelected(event.target.value)}
-                >
-                  {recording &&
-                    selected &&
-                    !sessions.some((item) => item.id === selected) && (
-                      <option value={selected}>
-                        Записываемая сессия временно отсутствует
-                      </option>
-                    )}
-                  {!recording && sessions.length === 0 && (
-                    <option value="">Нет сессий</option>
-                  )}
-                  {sessions.map((session) => (
-                    <option key={session.id} value={session.id}>
-                      {clientNames[session.client]} ·{" "}
-                      {session.session_id.slice(-16)} ·{" "}
-                      {session.last_seen
-                        ? new Date(session.last_seen).toLocaleTimeString(
-                            "ru-RU",
-                          )
-                        : "Нет времени"}
-                    </option>
-                  ))}
-                </select>
-              </label>
+      <nav className="rail-shortcuts" aria-label="Разделы сессии">
+        <button
+          onClick={() => openSection("session-info")}
+          title="Открыть сведения о сессии"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 11v6m0-10v1" />
+          </svg>
+          <span>Сессия</span>
+        </button>
+        <button
+          onClick={() => openSection("knowledge-info")}
+          title="Открыть знания и инструменты"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3Zm9 2v15" />
+          </svg>
+          <span>Знания</span>
+        </button>
+      </nav>
+      <div className="workspace-surface">
+        <header className="office-header">
+          <div className="office-brand">
+            <span className="brand-symbol">
+              <SignalMark />
+            </span>
+            <div>
+              <span className="eyebrow">Agents Office</span>
+              <h1>{tab === "live" ? "Обзор сессии" : "Библиотека записей"}</h1>
+              <p>
+                Наблюдайте за работой агентов и исследуйте их взаимодействия.
+              </p>
             </div>
           </div>
-          <Recorder
-            session={view}
-            sessions={allSessions}
-            onRecordingChange={setRecording}
-            tab={tab}
-            onShowRecordings={() => setTab("records")}
-          />
-          <div
-            id="panel-live"
-            role="tabpanel"
-            aria-labelledby="tab-live"
-            hidden={tab !== "live"}
-          >
-            <section className="live-board">
-              <div className="section-heading">
-                <div>
-                  <span className="eyebrow">Сейчас в рабочей области</span>
-                  <h2>Карта агентов</h2>
-                </div>
-                <span className="subtle">
-                  {view ? clientNames[view.client] : "Нет выбранной сессии"} ·{" "}
-                  {states[view?.runtime_status] || "Нет данных"}
-                </span>
+          {data && (
+            <div hidden={tab !== "live"} className="session-toolbar">
+              <div className="activity-controls">
+                <label>
+                  Клиент Live
+                  <select
+                    disabled={recording}
+                    aria-label="Клиент Live"
+                    value={client}
+                    onChange={(event) => setClient(event.target.value)}
+                  >
+                    <option value="all">Все клиенты</option>
+                    {Object.entries(clientNames).map(([key, name]) => (
+                      <option key={key} value={key}>
+                        {name} ·{" "}
+                        {allSessions.filter((s) => s.client === key).length}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Сессия Live
+                  <select
+                    disabled={recording}
+                    aria-label="Сессия Live"
+                    value={recording ? selected || "" : view?.id || ""}
+                    onChange={(event) => setSelected(event.target.value)}
+                  >
+                    {recording &&
+                      selected &&
+                      !sessions.some((item) => item.id === selected) && (
+                        <option value={selected}>
+                          Записываемая сессия временно отсутствует
+                        </option>
+                      )}
+                    {!recording && sessions.length === 0 && (
+                      <option value="">Нет сессий</option>
+                    )}
+                    {sessions.map((session) => (
+                      <option key={session.id} value={session.id}>
+                        {clientNames[session.client]} ·{" "}
+                        {session.session_id.slice(-16)} ·{" "}
+                        {session.last_seen
+                          ? new Date(session.last_seen).toLocaleTimeString(
+                              "ru-RU",
+                            )
+                          : "Нет времени"}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
-              {view?.client === "codex" ? (
-                <AgentGraph
-                  key={view.id}
-                  agents={view.agents}
-                  roster={view.roster}
-                />
-              ) : (
-                <div className="board-empty">
-                  <b>{view ? "Метаданные сессии" : "Выберите сессию"}</b>
-                  <p>
-                    {view
-                      ? "Полная карта связей доступна для Codex. Другие клиенты показывают наблюдаемые вызовы инструментов."
-                      : "Сессии появятся после обнаружения журналов текущей рабочей области."}
-                  </p>
-                  {view && (
-                    <p>Инструменты · {view.tools.join(", ") || "Нет данных"}</p>
-                  )}
-                </div>
-              )}
-              {view?.caught_up === false && (
-                <p role="status">Чтение журнала продолжается.</p>
-              )}
-            </section>
-            <details className="workspace-details">
-              <summary>Сессия и источники наблюдений</summary>
-              <p>
-                <code>{view?.session_id || "Нет сессии"}</code>
-              </p>
-              <p>
-                Последняя запись ·{" "}
-                {view?.last_seen
-                  ? new Date(view.last_seen).toLocaleString("ru-RU")
-                  : "Нет времени"}{" "}
-                · {eventNames[view?.last_event] || "Запись журнала"}
-              </p>
-              {view?.parent && <p>Родитель · {view.parent}</p>}
-              <div className="activity-summary">
-                {Object.entries(clientNames).map(([key, name]) => (
-                  <p key={key}>
-                    <b>{name}</b> ·{" "}
-                    {allSessions.filter((s) => s.client === key).length} сессий
-                    ·{" "}
-                    {adapterStates[
-                      data.activity?.adapters.find((a) => a.client === key)
-                        ?.status
-                    ] || "Нет данных"}
-                  </p>
-                ))}
-              </div>
-              {data.activity?.adapters.some((a) => a.invalid_binding) && (
-                <p role="status">
-                  OFFICE_CURSOR_PROJECT должен содержать одно имя каталога без
-                  пути.
-                </p>
-              )}
-              <p>
-                Наблюдение ·{" "}
-                {view?.evidence === "file_metadata"
-                  ? "Метаданные файла"
-                  : "Записи журнала"}{" "}
-                · {view?.recent ? "За последние 2 минуты" : "История"}
-              </p>
-              <p>Инструменты · {view?.tools.join(", ") || "Нет данных"}</p>
-              <p>Метаданные журналов не подтверждают открытый клиент.</p>
-            </details>
-            <details className="workspace-details">
-              <summary>Знания и инструменты</summary>
-              <Knowledge data={data.knowledge} />
-              <CapabilityMap inventory={data.inventory} />
-            </details>
-            <details className="workspace-details">
-              <summary>Последние события</summary>
-              <ol className="events">
-                {[...(view?.events || [])]
-                  .reverse()
-                  .slice(0, 30)
-                  .map((e) => (
-                    <li key={e.id}>
-                      {new Date(e.timestamp).toLocaleTimeString()} ·{" "}
-                      {e.agent.slice(0, 8)} · {e.kind} · {e.name}
-                    </li>
-                  ))}
-              </ol>
-            </details>
-            <details className="workspace-details">
-              <summary>Границы наблюдения</summary>
-              <ul>
-                {data.limitations.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-              <p>
-                Ошибок адаптеров ·{" "}
-                {data.adapter_errors + (data.activity?.errors || 0)}
-              </p>
-              <code>{data.workspace}</code>
-            </details>
+            </div>
+          )}
+          <div className="header-utilities">
+            <span className="project-name">{data?.project}</span>
+            <div className="connection-state" role="status">
+              {error ||
+                `Подключено · ${data?.observed_at ? new Date(data.observed_at).toLocaleTimeString("ru-RU") : "Загрузка"}`}
+            </div>
+            <button
+              className="theme-toggle"
+              aria-label={
+                theme === "dark"
+                  ? "Включить светлую тему"
+                  : "Включить тёмную тему"
+              }
+              title={theme === "dark" ? "Светлая тема" : "Тёмная тема"}
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            >
+              <ThemeGlyph dark={theme === "dark"} />
+            </button>
           </div>
-        </>
-      )}
+        </header>
+        {data && (
+          <>
+            {data.collection_error && (
+              <p role="alert" className="notice">
+                Сбор данных временно недоступен. Показан последний снимок.
+              </p>
+            )}
+            {tab === "live" && (
+              <SessionOverview session={view} sessions={allSessions} />
+            )}
+            <div className={`board-composition mode-${tab}`}>
+              <Recorder
+                session={view}
+                sessions={allSessions}
+                onRecordingChange={setRecording}
+                tab={tab}
+                onShowRecordings={() => setTab("records")}
+                onShowLive={() => setTab("live")}
+              />
+              <div
+                id="panel-live"
+                role="tabpanel"
+                aria-labelledby="tab-live"
+                hidden={tab !== "live"}
+              >
+                <section className="live-board">
+                  <div className="section-heading">
+                    <div>
+                      <span className="eyebrow">Сейчас в рабочей области</span>
+                      <h2>Карта агентов</h2>
+                    </div>
+                    <span className="subtle">
+                      {view ? clientNames[view.client] : "Нет выбранной сессии"}{" "}
+                      · {states[view?.runtime_status] || "Нет данных"}
+                    </span>
+                  </div>
+                  {view?.client === "codex" ? (
+                    <AgentGraph
+                      key={view.id}
+                      agents={view.agents}
+                      roster={view.roster}
+                    />
+                  ) : (
+                    <div className="board-empty">
+                      <b>{view ? "Метаданные сессии" : "Выберите сессию"}</b>
+                      <p>
+                        {view
+                          ? "Полная карта связей доступна для Codex. Другие клиенты показывают наблюдаемые вызовы инструментов."
+                          : "Сессии появятся после обнаружения журналов текущей рабочей области."}
+                      </p>
+                      {view && (
+                        <p>
+                          Инструменты · {view.tools.join(", ") || "Нет данных"}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {view?.caught_up === false && (
+                    <p role="status">Чтение журнала продолжается.</p>
+                  )}
+                </section>
+                <details className="workspace-details" id="session-info">
+                  <summary>Сессия и источники наблюдений</summary>
+                  <p>
+                    <code>{view?.session_id || "Нет сессии"}</code>
+                  </p>
+                  <p>
+                    Последняя запись ·{" "}
+                    {view?.last_seen
+                      ? new Date(view.last_seen).toLocaleString("ru-RU")
+                      : "Нет времени"}{" "}
+                    · {eventNames[view?.last_event] || "Запись журнала"}
+                  </p>
+                  {view?.parent && <p>Родитель · {view.parent}</p>}
+                  <div className="activity-summary">
+                    {Object.entries(clientNames).map(([key, name]) => (
+                      <p key={key}>
+                        <b>{name}</b> ·{" "}
+                        {allSessions.filter((s) => s.client === key).length}{" "}
+                        сессий ·{" "}
+                        {adapterStates[
+                          data.activity?.adapters.find((a) => a.client === key)
+                            ?.status
+                        ] || "Нет данных"}
+                      </p>
+                    ))}
+                  </div>
+                  {data.activity?.adapters.some((a) => a.invalid_binding) && (
+                    <p role="status">
+                      OFFICE_CURSOR_PROJECT должен содержать одно имя каталога
+                      без пути.
+                    </p>
+                  )}
+                  <p>
+                    Наблюдение ·{" "}
+                    {view?.evidence === "file_metadata"
+                      ? "Метаданные файла"
+                      : "Записи журнала"}{" "}
+                    · {view?.recent ? "За последние 2 минуты" : "История"}
+                  </p>
+                  <p>Инструменты · {view?.tools.join(", ") || "Нет данных"}</p>
+                  <p>Метаданные журналов не подтверждают открытый клиент.</p>
+                </details>
+                <details className="workspace-details" id="knowledge-info">
+                  <summary>Знания и инструменты</summary>
+                  <Knowledge data={data.knowledge} />
+                  <CapabilityMap inventory={data.inventory} />
+                </details>
+                <details className="workspace-details">
+                  <summary>Последние события</summary>
+                  <ol className="events">
+                    {[...(view?.events || [])]
+                      .reverse()
+                      .slice(0, 30)
+                      .map((e) => (
+                        <li key={e.id}>
+                          {new Date(e.timestamp).toLocaleTimeString("ru-RU")} ·{" "}
+                          {e.agent.slice(0, 8)} · {e.kind} · {e.name}
+                        </li>
+                      ))}
+                  </ol>
+                </details>
+                <details className="workspace-details">
+                  <summary>Границы наблюдения</summary>
+                  <ul>
+                    {data.limitations.map((x) => (
+                      <li key={x}>{x}</li>
+                    ))}
+                  </ul>
+                  <p>
+                    Ошибок адаптеров ·{" "}
+                    {data.adapter_errors + (data.activity?.errors || 0)}
+                  </p>
+                  <code>{data.workspace}</code>
+                </details>
+              </div>
+            </div>
+          </>
+        )}
+      </div>
     </main>
   );
 }

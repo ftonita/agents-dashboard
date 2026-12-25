@@ -377,6 +377,7 @@ export default function Recorder({
   onRecordingChange,
   tab,
   onShowRecordings,
+  onShowLive,
 }) {
   const [records, setRecords] = useState([]),
     [activeId, setActiveId] = useState(null),
@@ -478,33 +479,58 @@ export default function Recorder({
   return (
     <>
       {tab === "live" && (
-        <div
-          className="capture-bar"
-          role="group"
-          aria-label="Запись выбранной сессии"
-        >
-          <div>
-            <b>{capture.current ? "Запись идёт" : "Запишите взаимодействия"}</b>
-            <span>
-              {capture.current
-                ? `Действий · ${capture.current.steps.length} · можно переключиться во вкладку «Записи»`
-                : "Выберите сессию и начните запись. Всё останется в памяти вкладки."}
-            </span>
+        <aside className="capture-column">
+          <div
+            className="capture-bar"
+            role="group"
+            aria-label="Запись выбранной сессии"
+          >
+            <div>
+              <b>
+                {capture.current ? "Запись идёт" : "Запишите взаимодействия"}
+              </b>
+              <span>
+                {capture.current
+                  ? `Действий · ${capture.current.steps.length} · можно переключиться во вкладку «Записи»`
+                  : "Выберите сессию и начните запись. Всё останется в памяти вкладки."}
+              </span>
+            </div>
+            {capture.current ? (
+              <button
+                className="primary-button recording-button"
+                onClick={stop}
+              >
+                Остановить запись
+              </button>
+            ) : (
+              <button
+                className="primary-button"
+                disabled={!session}
+                onClick={start}
+              >
+                Начать запись
+              </button>
+            )}
           </div>
-          {capture.current ? (
-            <button className="primary-button recording-button" onClick={stop}>
-              Остановить запись
-            </button>
-          ) : (
-            <button
-              className="primary-button"
-              disabled={!session}
-              onClick={start}
-            >
-              Начать запись
-            </button>
-          )}
-        </div>
+          <div className="recent-activity">
+            <h3>Последние действия</h3>
+            {[...(session?.events || session?.tool_calls || [])]
+              .slice(-4)
+              .reverse()
+              .map((event, index) => (
+                <div key={event.event_id || `${event.id}-${index}`}>
+                  <span className="event-mark">↗</span>
+                  <div>
+                    <b>{event.name}</b>
+                    <small>{clock(event.timestamp)}</small>
+                  </div>
+                </div>
+              ))}
+            {!(session?.events || session?.tool_calls || []).length && (
+              <p>Новые действия появятся здесь</p>
+            )}
+          </div>
+        </aside>
       )}
       <div
         id="panel-records"
@@ -516,7 +542,7 @@ export default function Recorder({
           <div className="section-heading">
             <div>
               <span className="eyebrow">Просмотр взаимодействий</span>
-              <h2>Записи сессий</h2>
+              <h2 className="sr-only">Записи сессий</h2>
             </div>
             <span className="subtle">
               Записей · {records.length} · в памяти вкладки
@@ -562,9 +588,72 @@ export default function Recorder({
             </label>
           </div>
           {!record ? (
-            <div className="board-empty">
+            <div className="board-empty recording-empty">
+              <svg
+                className="recording-empty-art"
+                viewBox="0 0 360 160"
+                role="img"
+                aria-label="Связанные участники и воспроизведение"
+              >
+                <path
+                  d="M72 80H148m64 0h76M180 48V26"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
+                <rect
+                  x="22"
+                  y="50"
+                  width="62"
+                  height="62"
+                  rx="17"
+                  fill="#e2f1fd"
+                />
+                <rect
+                  x="275"
+                  y="50"
+                  width="62"
+                  height="62"
+                  rx="17"
+                  fill="#dcefdc"
+                />
+                <rect
+                  x="148"
+                  y="48"
+                  width="64"
+                  height="64"
+                  rx="19"
+                  fill="#e7e0f3"
+                />
+                <circle
+                  cx="53"
+                  cy="80"
+                  r="10"
+                  fill="none"
+                  stroke="#344e65"
+                  strokeWidth="2"
+                />
+                <path d="m172 67 22 13-22 13Z" fill="#4c426a" />
+                <rect
+                  x="296"
+                  y="71"
+                  width="20"
+                  height="20"
+                  rx="4"
+                  fill="none"
+                  stroke="#355740"
+                  strokeWidth="2"
+                />
+                <circle cx="180" cy="23" r="6" fill="#c9b986" />
+              </svg>
               <b>Здесь появятся записи</b>
-              <p>Откройте Live, выберите сессию и нажмите «Начать запись».</p>
+              <p>
+                Выберите сессию в Live и начните запись, чтобы исследовать
+                действия агентов.
+              </p>
+              <button className="primary-button" onClick={onShowLive}>
+                Перейти в Live
+              </button>
             </div>
           ) : (
             <>

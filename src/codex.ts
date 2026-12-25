@@ -64,6 +64,7 @@ export class Codex {
   files = new Map<string, Tail>();
   events: Row[] = [];
   revision = 0;
+  private eventOrdinals = new WeakMap<Row, number>();
   errors = 0;
   constructor(
     public root: string,
@@ -72,7 +73,14 @@ export class Codex {
     this.root = resolveExisting(root);
   }
   emit(a: Row, kind: string, name: string, ts: string) {
+    const ordinal = (this.eventOrdinals.get(a) || 0) + 1;
+    this.eventOrdinals.set(a, ordinal);
+    const event_id = createHash("sha256")
+      .update(JSON.stringify([a.id, ordinal, ts, kind, label(name)]))
+      .digest("hex");
+    if (this.events.some(event => event.event_id === event_id)) return;
     this.events.push({
+      event_id,
       id: ++this.revision,
       agent: a.id,
       kind,
@@ -292,7 +300,13 @@ export class Codex {
       roster: selection,
       events: this.events
         .filter((e) => ids.has(e.agent))
-        .slice(-100) as Snapshot["events"],
+        .slice(-100)
+        .sort((a, b) => {
+          const left = Date.parse(a.timestamp), right = Date.parse(b.timestamp);
+          const first = Number.isFinite(left) ? left : Infinity;
+          const second = Number.isFinite(right) ? right : Infinity;
+          return first === second ? a.id - b.id : first - second;
+        }) as Snapshot["events"],
       adapter_errors:
         this.errors +
         [...this.files.values()].reduce((n, s) => n + (s.errors || 0), 0),

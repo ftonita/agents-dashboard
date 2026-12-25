@@ -362,3 +362,36 @@ test("roster preserves simultaneous instances and excludes occupied or internal 
   assert.deepEqual(new Set(result.main), new Set(["root", "a", "b"]));
   assert.deepEqual(result.free, ["ready"]);
 });
+test('Codex event identity survives restart and unrelated scans, preserving repeated actions',()=>{
+ const root=fixture();
+ const emit=(monitor,agent)=>{monitor.emit(agent,'tool','shell','2026-01-01T00:00:00Z');return monitor.events.at(-1)};
+ const first=new Codex(root,root),second=new Codex(root,root);
+ const a={id:'a'},again={id:'a'};
+ const one=emit(first,a),two=emit(first,a);
+ emit(second,{id:'unrelated'});
+ const replay=emit(second,again),repeat=emit(second,again);
+ assert.equal(one.event_id,replay.event_id);
+ assert.equal(two.event_id,repeat.event_id);
+ assert.notEqual(one.event_id,two.event_id);
+ assert.notEqual(one.id,replay.id);
+});
+test('Codex replayed file entries deduplicate and Live events sort by timestamp',()=>{
+ const root=fixture(),monitor=new Codex(root,root),a={id:'a'},copy={id:'a'};
+ monitor.emit(a,'tool','shell','2026-01-03T00:00:00Z');
+ monitor.emit(copy,'tool','shell','2026-01-03T00:00:00Z');
+ assert.equal(monitor.events.length,1);
+ // Reuse a real transcript fixture so scan retains the actors.
+ const file=path.join(root,'session.jsonl');
+ write(file,[meta('a',root),{type:'event_msg',timestamp:'2026-01-03T00:00:00Z',payload:{type:'task_started',turn_id:'t'}},{type:'event_msg',timestamp:'2026-01-01T00:00:00Z',payload:{type:'task_complete'}}]);
+ monitor.events=[];
+ const result=monitor.scan();
+ assert.deepEqual(result.events.map(event=>event.timestamp),['2026-01-01T00:00:00.000Z','2026-01-03T00:00:00.000Z']);
+ monitor.events = [
+   {id: 1, agent:'a', timestamp:'2026-01-03T00:00:00Z'},
+   {id: 2, agent:'a', timestamp:''},
+   {id: 3, agent:'a', timestamp:'2026-01-01T00:00:00Z'},
+   {id: 4, agent:'a', timestamp:'invalid'},
+   {id: 5, agent:'a', timestamp:'2026-01-01T00:00:00Z'},
+ ];
+ assert.deepEqual(monitor.scan().events.map(event=>event.id),[3,5,1,2,4]);
+});

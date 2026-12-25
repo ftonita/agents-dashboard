@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import "./knowledge.css";
+import {withinPeriod} from "./period.mjs";
 export default function Knowledge({ data = {} }) {
   const [client, setClient] = useState("all"),
     [agent, setAgent] = useState("all"),
     [source, setSource] = useState("all"),
     [period, setPeriod] = useState("all");
+  const now = Date.now();
   const all = data.events || [],
     options = (key) => [...new Set(all.map((e) => e[key]).filter(Boolean))];
   const rows = all.filter(
@@ -12,8 +14,7 @@ export default function Knowledge({ data = {} }) {
       (client === "all" || e.client === client) &&
       (agent === "all" || e.agent_id === agent) &&
       (source === "all" || e.source === source) &&
-      (period === "all" ||
-        Date.now() - Date.parse(e.timestamp) <= Number(period) * 60000),
+      withinPeriod(e.timestamp, period, now),
   );
   const measured = rows.filter((e) => e.evidence === "measured"),
     known = measured.filter((e) => Number.isFinite(e.result_count)),
@@ -37,7 +38,7 @@ export default function Knowledge({ data = {} }) {
       ).toFixed(1) + " мс"
     : "Нет данных";
   const buckets = Array.from({ length: 12 }, (_, i) => {
-    const end = Date.now() - (11 - i) * 300000;
+    const end = now - (11 - i) * 300000;
     return {
       time: new Date(end).toLocaleTimeString("ru-RU", {
         hour: "2-digit",

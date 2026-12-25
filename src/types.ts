@@ -25,6 +25,7 @@ export interface Roster {
   uncertain: string[];
 }
 export interface Event {
+  event_id?: string;
   id: number;
   agent: string;
   kind: string;

@@ -19,7 +19,7 @@
   display: block;
   font-size: 24px;
   margin-top: 8px;
-  color: var(--accent);
+  color: var(--accent-ink);
 }
 .knowledge-histogram {
   height: 140px;

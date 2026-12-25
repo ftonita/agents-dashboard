@@ -106,3 +106,33 @@ test('filtered non-Codex backlog does not synthesize metadata actions',()=>{
  state=appendRecording(state,{...backlog,record_count:4,last_seen:'2026-01-01T03:20:00Z'});
  assert.equal(state.steps[0].kind,'observation');
 });
+
+
+import {formatSessionDate, sessionDate, sessionLabels, workspaceName} from '../frontend/src/session-labels.mjs';
+test('session names retain Unicode workspace and local creation date without exposing IDs',()=>{
+ const created = new Date(2026, 11, 25, 12, 34, 56).toISOString();
+ const entry={id:'private-session-id',client:'codex',created_at:created,last_seen:'2027-01-01'};
+ const labels=sessionLabels([entry],'agents-playground');
+ assert.equal(labels.get(entry.id),'agents-playground — 25.12.2026 12:34:56 · Codex');
+ assert.equal(Array.from(workspaceName('😀'.repeat(35))).length,28);
+ assert.equal(workspaceName('😀'.repeat(35)),'😀'.repeat(27)+'…');
+ assert.equal(workspaceName('data'),'data');
+ assert.equal(workspaceName('  '),'Рабочая область');
+});
+test('session dates handle invalid fields and captured recording metadata',()=>{
+ const created='2026-12-25T10:00:00Z';
+ assert.equal(sessionDate({created_at:'broken',last_seen:created}),created);
+ assert.equal(sessionDate({last_seen:'',started:created}),created);
+ assert.equal(formatSessionDate(undefined),'Дата неизвестна');
+ assert.match(sessionLabels([{sessionId:'private',workspace:'saved-workspace',started:created,client:'cursor'}],'current').get('private'),/^saved-workspace — .+ · Cursor$/);
+ assert.match(sessionLabels([{id:'hidden'}],null).get('hidden'),/^Рабочая область — Дата неизвестна · Клиент$/);
+});
+test('colliding session names remain distinct across polling order and retain identity',()=>{
+ const a={id:'a-private',client:'codex',created_at:'2026-12-25T10:00:00Z'};
+ const b={...a,id:'b-private'};
+ const labels=sessionLabels([b,a],'workspace');
+ assert.deepEqual(labels,sessionLabels([a,b],'workspace'));
+ assert.match(labels.get(a.id),/ · 1$/);
+ assert.match(labels.get(b.id),/ · 2$/);
+ assert.ok([...labels.values()].every(name=>!name.includes('private')));
+});

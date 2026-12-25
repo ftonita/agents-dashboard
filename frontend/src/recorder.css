@@ -50,7 +50,7 @@
 }
 .action-tile small,
 .action-tile span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .action-timeline button:first-child:before {
@@ -80,7 +80,7 @@
   font-size: 12px;
 }
 .capture-bar span {
-  font-size: 11px;
+  font-size: 13px;
 }
 .capture-bar > div {
   display: grid;
@@ -115,7 +115,7 @@
 }
 .recordings-panel label,
 .recording-footnote {
-  font-size: 11px;
+  font-size: 13px;
 }
 .recordings-panel select {
   width: 100%;
@@ -128,7 +128,7 @@
   letter-spacing: -0.5px;
 }
 .recordings-panel .section-heading .subtle {
-  font-size: 10px;
+  font-size: 12px;
 }
 .playback-toolbar {
   display: flex;
@@ -151,16 +151,16 @@
   padding: 8px 12px;
   border-color: var(--line);
   box-shadow: 0 2px 0 var(--shadow);
-  font-size: 11px;
+  font-size: 13px;
 }
 .playback-toolbar > label:not(.playback-seek) {
   display: flex;
   align-items: center;
   gap: 6px;
-  font: 10px var(--mono);
+  font: 12px var(--mono);
 }
 .playback-toolbar select {
-  font: 11px var(--mono);
+  font: 12px var(--mono);
   padding: 7px;
 }
 .playback-seek {
@@ -168,12 +168,12 @@
   gap: 8px;
   font-size: 13px;
   margin: 0;
-  font: 10px var(--mono);
+  font: 12px var(--mono);
   font-variant-numeric: tabular-nums;
 }
 .playback-seek input {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   accent-color: var(--accent-ink);
   cursor: pointer;
 }
@@ -195,7 +195,7 @@
   gap: 12px;
   font-size: 12px;
   color: var(--muted);
-  font: 10px var(--mono);
+  font: 12px var(--mono);
   padding: 11px 14px;
   border-bottom: 1px solid var(--border);
 }
@@ -261,7 +261,7 @@
 }
 .actor-tile small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.3;
 }
 .actor-tile.on-path {
@@ -292,8 +292,8 @@
   background: var(--panel-2);
   max-width: 100%;
   overflow-wrap: anywhere;
-  font-size: 10px;
-  min-height: 40px;
+  font-size: 12px;
+  min-height: 44px;
   padding: 6px 9px;
 }
 .interaction-path > span {
@@ -323,7 +323,7 @@
 }
 .action-tile span,
 .action-tile small {
-  font: 9px var(--mono);
+  font: 12px var(--mono);
 }
 .step-inspector {
   overflow-wrap: anywhere;
@@ -344,8 +344,8 @@
 }
 .step-inspector code {
   display: block;
-  font-size: 11px;
-  font: 10px var(--mono);
+  font-size: 13px;
+  font: 12px var(--mono);
 }
 .actor-actions {
   display: grid;
@@ -353,7 +353,7 @@
   margin-top: 14px;
 }
 .actor-actions button {
-  font-size: 11px;
+  font-size: 13px;
 }
 .timeline-section {
   grid-column: 1/-1;
@@ -393,7 +393,7 @@
   max-width: 102px;
   padding: 0 5px;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   border-radius: 0;
 }
 .action-timeline button:before {
@@ -408,7 +408,7 @@
 .timeline-index {
   position: relative;
   z-index: 1;
-  font: 9px var(--mono);
+  font: 12px var(--mono);
   color: var(--muted);
 }
 .timeline-dot {
@@ -453,13 +453,13 @@
   z-index: 2;
 }
 .action-timeline small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
-  font: 9px var(--mono);
+  font: 12px var(--mono);
 }
 .recording-footnote {
   margin: 0;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
 }
@@ -499,7 +499,7 @@
     font-size: 17px;
   }
   .recordings-panel .section-heading .subtle {
-    font-size: 11px;
+    font-size: 13px;
   }
   .delete-recording {
     margin-left: 0;
@@ -509,7 +509,7 @@
     gap: 10px;
   }
   .recording-selectors label {
-    font-size: 11px;
+    font-size: 13px;
   }
   .recording-selectors select {
     padding: 7px;
@@ -567,7 +567,7 @@
     flex-shrink: 0;
   }
   .transport button {
-    font-size: 11px;
+    font-size: 13px;
     flex: 1;
     padding: 8px 9px;
   }
@@ -583,26 +583,26 @@
     max-width: 52%;
   }
   .capture-bar b {
-    font-size: 11px;
+    font-size: 13px;
   }
   .capture-bar span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .capture-bar button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 8px;
   }
   .recordings-panel .section-heading h2 {
     font-size: 18px;
   }
   .recordings-panel .section-heading .subtle {
-    font-size: 9px;
+    font-size: 12px;
   }
   .recording-selectors label {
-    font-size: 10px;
+    font-size: 12px;
   }
   .recording-selectors select {
-    font-size: 10px;
+    font-size: 12px;
     padding: 6px;
   }
   .playback-toolbar {
@@ -612,7 +612,7 @@
     gap: 4px;
   }
   .transport button {
-    font-size: 10px;
+    font-size: 12px;
     padding: 7px 5px;
   }
   .actor-tile {
@@ -625,20 +625,20 @@
     height: 19px;
   }
   .actor-tile b {
-    font-size: 11px;
+    font-size: 13px;
   }
   .actor-tile small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .interaction-path > button {
-    font-size: 9px;
+    font-size: 12px;
   }
   .action-timeline button {
     flex-basis: 88px;
     max-width: 88px;
   }
   .canvas-heading {
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 
@@ -689,7 +689,7 @@
   border-radius: 18px;
 }
 .canvas-heading {
-  font-size: 11px;
+  font-size: 13px;
   text-transform: none;
   letter-spacing: 0;
 }
@@ -765,7 +765,7 @@
   border-radius: 10px;
 }
 .recording-footnote {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 @media (max-width: 760px) {
@@ -850,7 +850,7 @@
   flex: none;
 }
 .recording-empty-art ~ button {
-  min-height: 40px;
+  min-height: 44px;
 }
 @media (max-width: 760px) {
   .recordings-panel > .section-heading {
@@ -865,5 +865,19 @@
   }
   .recording-empty b {
     font-size: 19px;
+  }
+}
+
+.recording-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+}
+.recording-selectors label {
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .recording-selectors {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

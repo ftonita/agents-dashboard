@@ -22,18 +22,21 @@
   --shadow: #332b1912;
   --signal-ink: #29251d;
   --focus: #3a709a;
+  --frame: #1e252e;
+  --rim: #ffffff1f;
+  --backdrop: radial-gradient(ellipse at 50% 0%, #cbdceb 0%, transparent 65%);
   --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #18232e;
-  --panel: #20262d;
-  --panel-2: #29323b;
-  --node: #252d35;
+  --page: #111820;
+  --panel: #222b35;
+  --panel-2: #2a3541;
+  --node: #26323e;
   --text: #f2f5f8;
   --muted: #b9c3cf;
   --line: #657581;
-  --border: #414e59;
+  --border: #3a4857;
   --accent: #c3e3fa;
   --accent-ink: #c3e3fa;
   --accent-soft: #304659;
@@ -46,6 +49,9 @@
   --shadow: #00000033;
   --signal-ink: #29251d;
   --focus: #c3e3fa;
+  --frame: #1b242e;
+  --rim: #b7cde32a;
+  --backdrop: radial-gradient(ellipse at 50% 0%, #26374699 0%, transparent 72%);
 }
 
 /* Graph and capability layout structure. */
@@ -106,7 +112,7 @@ button {
   color: var(--text);
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
 }
 button {
   cursor: pointer;
@@ -269,7 +275,7 @@ a {
 .status-text {
   margin-left: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .agent-role {
   margin: 2px 0 8px;
@@ -279,12 +285,12 @@ a {
   display: block;
   margin-top: 2px;
   color: var(--accent-ink);
-  font-size: 10px;
+  font-size: 12px;
 }
 .task-label {
   margin: 7px 0 2px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -311,7 +317,7 @@ a {
   display: block;
   margin-bottom: 4px;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 750;
   letter-spacing: 0.05em;
   text-transform: uppercase;
@@ -329,7 +335,7 @@ a {
   padding: 4px 7px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  font-size: 9px;
+  font-size: 12px;
   line-height: 1.35;
   text-align: left;
   overflow-wrap: anywhere;
@@ -368,7 +374,7 @@ a {
   border-radius: 8px;
   background: var(--panel-2);
   box-shadow: 0 8px 20px var(--shadow);
-  font-size: 10px;
+  font-size: 12px;
 }
 .capability-preview > div {
   display: flex;
@@ -400,7 +406,7 @@ a {
   gap: 3px;
   margin-top: 9px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .agent-meta span {
   overflow-wrap: anywhere;
@@ -452,7 +458,7 @@ a {
   border-radius: 999px;
   color: var(--text);
   background: var(--accent-soft);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 750;
 }
 .flow-canvas {
@@ -569,7 +575,7 @@ a {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--node);
-  font-size: 11px;
+  font-size: 13px;
 }
 .empty-observation {
   margin-top: 9px !important;
@@ -659,7 +665,7 @@ a {
 .graph-toolbar > span {
   margin-left: auto;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
 }
 .graph-canvas {
   position: relative;
@@ -724,7 +730,7 @@ a {
   color: var(--text);
   background: var(--panel-2);
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 10px;
 }
 .activity-summary {
   display: flex;
@@ -740,43 +746,43 @@ body {
   background: var(--page);
   color: var(--text);
   font:
-    14px/1.45 "Inter",
+    15px/1.6 "Inter",
     -apple-system,
     BlinkMacSystemFont,
     "Segoe UI",
     sans-serif;
   min-width: 320px;
-  background-image: repeating-linear-gradient(
-    163deg,
-    transparent 0,
-    transparent 320px,
-    #8babbe22 321px,
-    transparent 322px
-  );
+  background-image: var(--backdrop);
+  background-attachment: fixed;
 }
 .app-frame {
   position: relative;
-  max-width: 1450px;
+  max-width: 1620px;
   margin: auto;
-  padding: 8px 8px 8px 86px;
-  background: #1e2022;
+  padding: 10px 10px 10px 100px;
+  background: var(--frame);
   border-radius: 32px;
   min-height: calc(100vh - 76px);
-  box-shadow: 0 24px 70px #1a2e4933;
+  box-shadow:
+    0 28px 80px #06101a38,
+    0 2px 8px #06101a14,
+    inset 0 1px 0 var(--rim);
+  border: 1px solid var(--rim);
   isolation: isolate;
 }
 .workspace-surface {
   min-width: 0;
   background: var(--panel);
-  border-radius: 26px;
-  padding: 24px 28px;
+  border-radius: 24px;
+  box-shadow: inset 0 1px 0 var(--rim);
+  padding: 28px 32px;
   min-height: calc(100vh - 92px);
 }
 .board-tabs {
   position: absolute;
-  left: 8px;
-  top: 110px;
-  width: 70px;
+  left: 10px;
+  top: 116px;
+  width: 80px;
   display: grid;
   gap: 14px;
   margin: 0;
@@ -787,25 +793,27 @@ body {
 .board-tabs button {
   border: 0;
   background: none;
-  color: #b8bdc3;
+  color: #d1dbe5;
   padding: 10px 4px;
   display: grid;
   justify-items: center;
   gap: 7px;
   min-height: 64px;
-  font-size: 11px;
+  font-size: 13px;
   border-radius: 12px;
   cursor: pointer;
 }
 .board-tabs button[aria-selected="true"] {
   color: #fff;
-  background: #363a3d;
-  box-shadow: inset 2px 0 #d9e8ef;
+  background: #354352;
+  box-shadow:
+    inset 0 0 0 1px #dceaff29,
+    0 3px 10px #00000014;
 }
 .rail-glyph {
   display: block;
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
 }
 .rail-glyph svg {
   width: 100%;
@@ -815,7 +823,7 @@ body {
   stroke-width: 1.6;
 }
 .recording-indicator {
-  font-size: 10px;
+  font-size: 12px;
   color: #ffaea1;
 }
 .office-header {
@@ -856,7 +864,7 @@ body {
   color: var(--muted);
 }
 .connection-state {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .theme-toggle {
@@ -872,7 +880,7 @@ body {
 }
 button,
 select {
-  min-height: 40px;
+  min-height: 44px;
   font: inherit;
 }
 button {
@@ -912,7 +920,7 @@ a:focus-visible,
 .recording-selectors label {
   display: grid;
   gap: 5px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .activity-controls label:first-child {
@@ -955,7 +963,7 @@ a:focus-visible,
 }
 .overview-band span,
 .overview-band small {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0;
   font-weight: 400;
 }
@@ -978,7 +986,7 @@ a:focus-visible,
   display: flex;
   justify-content: space-between;
   color: #506578;
-  font-size: 10px;
+  font-size: 12px;
 }
 .metric-tile {
   display: flex;
@@ -1007,8 +1015,8 @@ a:focus-visible,
   margin-top: auto;
 }
 .metric-symbol svg {
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
 }
 .board-composition.mode-live {
   display: grid;
@@ -1054,7 +1062,7 @@ a:focus-visible,
   display: none;
 }
 .subtle {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .live-board .graph-canvas {
@@ -1071,19 +1079,19 @@ a:focus-visible,
 }
 .graph-toolbar button {
   min-width: 40px;
-  min-height: 40px;
+  min-height: 44px;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: 9px;
   color: var(--text);
-  font-size: 11px;
+  font-size: 13px;
 }
 .graph-toolbar button[aria-pressed="true"] {
   color: var(--accent-ink);
   background: var(--accent-soft);
 }
 .graph-toolbar span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .graph-toolbar output {
@@ -1112,18 +1120,18 @@ a:focus-visible,
   font-size: 15px;
 }
 .agent-heading .status-text {
-  font-size: 10px;
+  font-size: 12px;
 }
 .agent-heading .agent-glyph {
   width: 18px;
   height: 18px;
 }
 .agent-capabilities {
-  font-size: 11px;
+  font-size: 13px;
   margin: 8px 0;
 }
 .agent-meta {
-  font-size: 10px;
+  font-size: 12px;
 }
 .agent-meta > span:last-child {
   display: none;
@@ -1153,7 +1161,7 @@ a:focus-visible,
 .workspace-details p,
 .workspace-details li {
   overflow-wrap: anywhere;
-  font-size: 12px;
+  font-size: 14px;
 }
 .primary-button {
   background: #c9e8fc;
@@ -1239,13 +1247,13 @@ a:focus-visible,
   border-bottom: 1px solid var(--border);
 }
 .recent-activity b {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 500;
   overflow-wrap: anywhere;
   display: block;
 }
 .recent-activity small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .event-mark {
@@ -1341,7 +1349,7 @@ a:focus-visible,
     min-width: 0;
   }
   .activity-controls select {
-    font-size: 11px;
+    font-size: 13px;
     padding: 6px 8px;
   }
   .overview-band {
@@ -1357,19 +1365,19 @@ a:focus-visible,
     min-height: 130px;
   }
   .overview-band h2 {
-    font-size: 11px;
+    font-size: 13px;
   }
   .overview-band strong {
     font-size: 25px;
   }
   .overview-band span {
-    font-size: 9px;
+    font-size: 12px;
   }
   .activity-tile svg {
     height: 45px;
   }
   .activity-tile strong small {
-    font-size: 11px;
+    font-size: 13px;
   }
   .board-composition.mode-live {
     display: flex;
@@ -1390,7 +1398,7 @@ a:focus-visible,
     max-width: none;
   }
   .capture-column .capture-bar span {
-    font-size: 11px;
+    font-size: 13px;
   }
   .mode-live > #panel-live {
     width: 100%;
@@ -1456,7 +1464,7 @@ a:focus-visible,
 .rail-logo {
   position: absolute;
   top: 24px;
-  left: 23px;
+  left: 30px;
   width: 40px;
   height: 40px;
   color: #f4f1d7;
@@ -1467,9 +1475,9 @@ a:focus-visible,
 }
 .rail-shortcuts {
   position: absolute;
-  left: 8px;
+  left: 10px;
   bottom: 26px;
-  width: 70px;
+  width: 80px;
   display: grid;
   gap: 12px;
 }
@@ -1480,18 +1488,18 @@ a:focus-visible,
   border: 0;
   border-radius: 12px;
   background: none;
-  color: #b8bdc3;
-  font-size: 10px;
+  color: #d1dbe5;
+  font-size: 12px;
   padding: 10px 4px;
   min-height: 60px;
 }
 .rail-shortcuts button:hover {
-  background: #363a3d;
+  background: #354352;
   color: #fff;
 }
 .rail-shortcuts svg {
-  width: 21px;
-  height: 21px;
+  width: 24px;
+  height: 24px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.6;
@@ -1627,16 +1635,16 @@ a:focus-visible,
     font-size: 14px;
   }
   .agent-node .agent-heading .status-text {
-    font-size: 10px;
+    font-size: 12px;
   }
   .agent-node .agent-task {
     font-size: 12px;
   }
   .agent-node .task-label {
-    font-size: 10px;
+    font-size: 12px;
   }
   .agent-node details {
-    font-size: 11px;
+    font-size: 13px;
   }
 }
 @media (max-width: 1100px) {
@@ -1669,7 +1677,7 @@ a:focus-visible,
     max-width: none;
   }
   .capture-column .capture-bar span {
-    font-size: 11px;
+    font-size: 13px;
   }
   .capture-column > .recent-activity {
     order: 2;
@@ -1681,12 +1689,12 @@ a:focus-visible,
   }
   .connection-state {
     display: block;
-    font-size: 10px;
+    font-size: 12px;
   }
   .project-name {
     display: block;
     max-width: 160px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .header-utilities {
     gap: 8px;
@@ -1711,12 +1719,12 @@ a:focus-visible,
   .header-utilities .project-name {
     grid-column: 1;
     max-width: 145px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .header-utilities .connection-state {
     grid-column: 1;
     max-width: 145px;
-    font-size: 9px;
+    font-size: 12px;
     overflow-wrap: anywhere;
   }
   .header-utilities .theme-toggle {
@@ -1739,11 +1747,11 @@ a:focus-visible,
   }
   .capture-column .capture-bar span {
     max-width: 160px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .capture-column .capture-bar button {
     max-width: 145px;
-    font-size: 11px;
+    font-size: 13px;
     padding: 9px 13px;
   }
   .overview-band {
@@ -1756,7 +1764,7 @@ a:focus-visible,
     font-size: 24px;
   }
   .activity-tile strong small {
-    font-size: 10px;
+    font-size: 12px;
   }
   .overview-band .metric-tile {
     min-height: 112px;
@@ -1790,7 +1798,7 @@ a:focus-visible,
   margin: 0;
   flex: 1;
   min-width: 0;
-  max-width: 430px;
+  max-width: 640px;
 }
 .office-header .activity-controls {
   gap: 9px;
@@ -1803,7 +1811,7 @@ a:focus-visible,
   min-width: 0;
 }
 .office-header .activity-controls select {
-  font-size: 11px;
+  font-size: 13px;
   padding: 7px 10px;
 }
 .office-header .office-brand {
@@ -1904,5 +1912,201 @@ a:focus-visible,
   }
   .overview-band {
     margin-bottom: 16px;
+  }
+}
+
+/* Expanded information belongs to the entire workspace width. */
+@media (min-width: 1101px) {
+  .mode-live > #panel-live {
+    display: contents;
+  }
+  .mode-live .live-board {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .mode-live > #panel-live > .workspace-details {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+}
+.workspace-details {
+  border: 0;
+  padding: 8px 0;
+}
+.workspace-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  list-style: none;
+}
+.workspace-details > summary::-webkit-details-marker {
+  display: none;
+}
+.workspace-details > summary::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.15s;
+}
+.workspace-details[open] > summary::before {
+  transform: rotate(45deg);
+}
+.workspace-details > summary:hover,
+.workspace-details[open] > summary {
+  background: var(--panel-2);
+}
+.workspace-details > p,
+.workspace-details > code {
+  margin-inline: 14px;
+}
+.capability-map {
+  border: 0;
+  background: none;
+  padding: 24px 16px;
+}
+.capability-map p,
+.capability-map li {
+  font-size: 14px;
+  line-height: 1.7;
+}
+.capability-map > div {
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.capability-map code {
+  font-size: 13px;
+}
+button,
+select,
+input {
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+button:hover:not(:disabled),
+select:hover {
+  border-color: var(--accent-line);
+}
+@media (max-width: 760px) {
+  .app-frame {
+    padding: 70px 5px 5px;
+  }
+  .workspace-surface {
+    padding: 20px 14px;
+  }
+  .rail-logo {
+    left: 16px;
+    top: 15px;
+  }
+  .board-tabs {
+    left: 66px;
+    top: 10px;
+    width: auto;
+  }
+  .board-tabs button {
+    font-size: 13px;
+  }
+  .office-header .header-utilities .connection-state {
+    font-size: 11px;
+  }
+  .overview-band .metric-tile {
+    padding: 12px 8px;
+  }
+  .overview-band h2 {
+    font-size: 12px;
+  }
+  .overview-band span {
+    font-size: 11px;
+  }
+  .graph-toolbar span {
+    font-size: 12px;
+  }
+  .workspace-details > summary {
+    padding-inline: 8px;
+  }
+}
+
+/* A native selector with a wrapping selected value. */
+.session-select {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel-2);
+  color: var(--text);
+}
+.session-select > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.session-select-value {
+  display: block;
+  min-height: 44px;
+  padding: 11px 34px 11px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.session-select::after {
+  content: "";
+  position: absolute;
+  top: 18px;
+  right: 14px;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.session-select:focus-within {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 3px;
+}
+.session-select[data-disabled] {
+  opacity: 0.6;
+}
+.session-select[data-disabled] > select {
+  cursor: default;
+}
+.office-header .activity-controls label:last-child {
+  max-width: none;
+}
+@media (forced-colors: active) {
+  .session-select > select {
+    opacity: 1;
+  }
+  .session-select-value {
+    visibility: hidden;
+  }
+  .session-select::after {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .office-header .activity-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .office-header .activity-controls label:first-child {
+    width: 100%;
+  }
+  .office-header .activity-controls select {
+    width: 100%;
   }
 }

@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { appendRecording, beginRecording } from "./recording.mjs";
 import "./recorder.css";
+import SessionSelect from "./SessionSelect.jsx";
+import { sessionDate, sessionLabels } from "./session-labels.mjs";
 
 const clock = (value) =>
   value ? new Date(value).toLocaleTimeString("ru-RU") : "Время неизвестно";
@@ -374,6 +376,7 @@ function InteractionBoard({ steps, position, seek }) {
 export default function Recorder({
   session,
   sessions,
+  workspace,
   onRecordingChange,
   tab,
   onShowRecordings,
@@ -413,6 +416,7 @@ export default function Recorder({
   const options = [
     ...new Map(records.map((record) => [record.sessionId, record])).values(),
   ];
+  const labels = sessionLabels(options, workspace);
   const filtered = records.filter((record) => record.sessionId === sessionId),
     record = filtered.find((item) => item.key === activeId) || filtered.at(-1);
   const steps = record?.steps || [];
@@ -454,6 +458,8 @@ export default function Recorder({
       key: ++counter.current,
       started: new Date().toISOString(),
       client: session.client,
+      workspace,
+      created_at: sessionDate(session),
     };
     capture.current = next;
     setRecords((previous) => [...previous, next]);
@@ -551,8 +557,9 @@ export default function Recorder({
           <div className="recording-selectors">
             <label>
               Сессия записи
-              <select
+              <SessionSelect
                 aria-label="Сессия записи"
+                text={labels.get(sessionId) || "Нет записанных сессий"}
                 value={sessionId}
                 onChange={(event) => {
                   setSessionId(event.target.value);
@@ -564,10 +571,10 @@ export default function Recorder({
                 )}
                 {options.map((item) => (
                   <option key={item.sessionId} value={item.sessionId}>
-                    {item.client} · {item.name.slice(-16)}
+                    {labels.get(item.sessionId)}
                   </option>
                 ))}
-              </select>
+              </SessionSelect>
             </label>
             <label>
               Запись

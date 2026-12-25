@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import "./knowledge.css";
-import {withinPeriod} from "./period.mjs";
+import { withinPeriod } from "./period.mjs";
 export default function Knowledge({ data = {} }) {
   const [client, setClient] = useState("all"),
     [agent, setAgent] = useState("all"),
@@ -75,11 +75,10 @@ export default function Knowledge({ data = {} }) {
   }
   return (
     <section className="knowledge-section">
-      <h2>Знания · Knowledge</h2>
+      <h2>Знания и поиск</h2>
       <p>
-        Вызовы из журналов и измерения retrieval. Упоминание инструмента не
-        подтверждает поиск. Метрики рассчитываются только по переданным
-        измерениям.
+        Наблюдаемые вызовы поиска и переданные измерения. Упоминание инструмента
+        не подтверждает поиск. Статистика учитывает только известные значения.
       </p>
       <div className="knowledge-metrics">
         {[
@@ -132,56 +131,78 @@ export default function Knowledge({ data = {} }) {
           </select>
         </label>
       </div>
-      <p>
-        Измерений {measured.length} · Вызовов{" "}
-        {rows.filter((e) => e.evidence === "observed").length} · Ссылок{" "}
-        {rows.filter((e) => e.evidence === "reference").length}
-      </p>
-      <p>
-        Найден контекст ·{" "}
-        {known.length
-          ? `${((100 * hits) / known.length).toFixed(0)}% (${hits}/${known.length})`
-          : "Нет данных"}{" "}
-        · Промахов {known.length ? known.length - hits : "Нет данных"} · Средняя
-        задержка {average}
-      </p>
-      <p>
-        Токенов контекста ·{" "}
-        {measured.some((e) => Number.isFinite(e.context_tokens))
-          ? measured.reduce((sum, e) => sum + (e.context_tokens || 0), 0)
-          : "Нет данных"}
-      </p>
-      <p>Документы · {rank("document_ids")}</p>
-      <p>
-        Темы без результатов ·{" "}
-        {(() => {
-          const gaps = measured.filter((e) => e.result_count === 0);
-          return (
-            [...new Set(gaps.flatMap((e) => e.topic_tags || []))].join(", ") ||
-            "Нет данных"
-          );
-        })()}
-      </p>
-      <p>
-        Локальный источник · {data.source?.id || "Не обнаружен"} · Индекс ·{" "}
-        {data.index
-          ? `${data.index.kind}, ${data.index.bytes} байт, ${new Date(data.index.updated_at).toLocaleString("ru-RU")}`
-          : "Нет подтверждённого индекса"}
-      </p>
-      <h3>Активность за час</h3>
-      <div
-        className="knowledge-histogram"
-        role="img"
-        aria-label={buckets
-          .map((b) => `${b.time} ${b.count} событий`)
-          .join(", ")}
-      >
-        {buckets.map((b, i) => (
-          <div key={i} title={`${b.time} · ${b.count}`}>
-            <span style={{ height: `${(100 * b.count) / maxBucket}%` }} />
-            <small>{i % 3 === 0 ? b.time : ""}</small>
-          </div>
-        ))}
+      <div className="knowledge-analysis">
+        <div className="knowledge-summary">
+          <h3>Результаты поиска</h3>
+          <dl>
+            <div>
+              <dt>Вызовы / ссылки</dt>
+              <dd>
+                {rows.filter((e) => e.evidence === "observed").length} /{" "}
+                {rows.filter((e) => e.evidence === "reference").length}
+              </dd>
+            </div>
+            <div>
+              <dt>Находки / известные результаты</dt>
+              <dd>
+                {known.length ? `${hits} / ${known.length}` : "Нет данных"}
+              </dd>
+            </div>
+            <div>
+              <dt>Промахи</dt>
+              <dd>{known.length ? known.length - hits : "Нет данных"}</dd>
+            </div>
+          </dl>
+          <p>
+            Токенов контекста ·{" "}
+            {measured.some((e) => Number.isFinite(e.context_tokens))
+              ? measured.reduce((sum, e) => sum + (e.context_tokens || 0), 0)
+              : "Нет данных"}
+          </p>
+          <p>Документы · {rank("document_ids")}</p>
+          <p>
+            Темы без результатов ·{" "}
+            {(() => {
+              const gaps = measured.filter((e) => e.result_count === 0);
+              return (
+                [...new Set(gaps.flatMap((e) => e.topic_tags || []))].join(
+                  ", ",
+                ) || "Нет данных"
+              );
+            })()}
+          </p>
+          <p>
+            Локальный источник · {data.source?.id || "Не обнаружен"} · Индекс ·{" "}
+            {data.index
+              ? `${data.index.kind}, ${data.index.bytes} байт, ${new Date(data.index.updated_at).toLocaleString("ru-RU")}`
+              : "Нет подтверждённого индекса"}
+          </p>
+        </div>
+        <div className="knowledge-activity">
+          <h3>Активность за час</h3>
+          {buckets.some((b) => b.count > 0) ? (
+            <div
+              className="knowledge-histogram"
+              role="img"
+              aria-label={buckets
+                .map((b) => `${b.time} ${b.count} событий`)
+                .join(", ")}
+            >
+              {buckets.map((b, i) => (
+                <div key={i} title={`${b.time} · ${b.count}`}>
+                  <span style={{ height: `${(100 * b.count) / maxBucket}%` }} />
+                  <small>{i % 3 === 0 ? b.time : ""}</small>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="knowledge-empty">
+              <span aria-hidden="true">—</span>
+              <p>За последний час событий нет</p>
+              <small>Новые измерения появятся здесь после поиска.</small>
+            </div>
+          )}
+        </div>
       </div>
       <h3>Агенты и источники</h3>
       <div className="knowledge-table">
@@ -216,7 +237,7 @@ export default function Knowledge({ data = {} }) {
       <ol className="events">
         {rows.slice(0, 50).map((e, i) => (
           <li key={`${e.transport}-${e.id}-${i}`}>
-            {new Date(e.timestamp).toLocaleTimeString()} · {e.client} ·{" "}
+            {new Date(e.timestamp).toLocaleTimeString("ru-RU")} · {e.client} ·{" "}
             {e.agent_id || "Агент неизвестен"} ·{" "}
             {e.source || e.tool || "Источник неизвестен"} ·{" "}
             {e.evidence === "measured"

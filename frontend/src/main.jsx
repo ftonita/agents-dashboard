@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import "./style.css";
 import Knowledge from "./Knowledge.jsx";
 import Recorder, { AgentGlyph } from "./Recorder.jsx";
+import { clientNames, sessionLabels } from "./session-labels.mjs";
+import SessionSelect from "./SessionSelect.jsx";
 const states = {
   running: "Работает",
   idle: "Завершил ход",
@@ -663,7 +665,6 @@ function CapabilityMap({ inventory = {} }) {
     </section>
   );
 }
-const clientNames = { codex: "Codex", claude: "Claude Code", cursor: "Cursor" };
 const adapterStates = {
   observed: "Найдены записи",
   not_found: "Записей нет",
@@ -859,6 +860,7 @@ function App() {
   const view =
     sessions.find((session) => session.id === selected) ||
     (recording ? null : sessions[0]);
+  const labels = sessionLabels(allSessions, data?.project);
   useEffect(() => {
     if (recording) return;
     setSelected((previous) =>
@@ -1030,9 +1032,10 @@ function App() {
                 </label>
                 <label>
                   Сессия Live
-                  <select
+                  <SessionSelect
                     disabled={recording}
                     aria-label="Сессия Live"
+                    text={view ? labels.get(view.id) : recording ? "Записываемая сессия временно отсутствует" : "Нет сессий"}
                     value={recording ? selected || "" : view?.id || ""}
                     onChange={(event) => setSelected(event.target.value)}
                   >
@@ -1048,16 +1051,10 @@ function App() {
                     )}
                     {sessions.map((session) => (
                       <option key={session.id} value={session.id}>
-                        {clientNames[session.client]} ·{" "}
-                        {session.session_id.slice(-16)} ·{" "}
-                        {session.last_seen
-                          ? new Date(session.last_seen).toLocaleTimeString(
-                              "ru-RU",
-                            )
-                          : "Нет времени"}
+                        {labels.get(session.id)}
                       </option>
                     ))}
-                  </select>
+                  </SessionSelect>
                 </label>
               </div>
             </div>
@@ -1096,6 +1093,7 @@ function App() {
               <Recorder
                 session={view}
                 sessions={allSessions}
+                workspace={data.project}
                 onRecordingChange={setRecording}
                 tab={tab}
                 onShowRecordings={() => setTab("records")}

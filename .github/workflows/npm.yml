@@ -1,4 +1,4 @@
-name: Verify and publish npm package
+name: Build and release Agents Dashboard
 
 on:
   pull_request:
@@ -10,15 +10,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: npm-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    outputs:
-      package: ${{ steps.package.outputs.filename }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,45 +38,56 @@ jobs:
       - run: npm --prefix frontend ci --no-audit --no-fund
       - run: npm test
       - name: Build and verify installable archive
-        id: package
         run: |
           mkdir -p "$RUNNER_TEMP/package"
           npm pack --pack-destination "$RUNNER_TEMP/package"
           filename="agents-dashboard-$(node -p 'require("./package.json").version').tgz"
-          node scripts/verify-package.mjs "$RUNNER_TEMP/package/$filename"
-          (cd "$RUNNER_TEMP/package" && sha256sum "$filename" > SHA256SUMS)
-          echo "filename=$filename" >> "$GITHUB_OUTPUT"
+          mv "$RUNNER_TEMP/package/$filename" "$RUNNER_TEMP/package/agents-dashboard.tgz"
+          node scripts/verify-package.mjs "$RUNNER_TEMP/package/agents-dashboard.tgz"
+          (cd "$RUNNER_TEMP/package" && sha256sum agents-dashboard.tgz > SHA256SUMS)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: npm-package
+          name: release-package
           path: ${{ runner.temp }}/package/
           if-no-files-found: error
           retention-days: 14
 
-  publish:
+  release:
     needs: build
     if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'ftonita/agents-dashboard'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: npm
     permissions:
-      contents: read
-      id-token: write
+      contents: write
     steps:
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: '24'
-          registry-url: https://registry.npmjs.org
-          package-manager-cache: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: npm-package
+          name: release-package
           path: ${{ runner.temp }}/package/
-      - name: Publish the verified archive
+      - name: Verify the release archive
+        working-directory: ${{ runner.temp }}/package/
+        run: sha256sum --check SHA256SUMS
+      - name: Publish GitHub Release
         working-directory: ${{ runner.temp }}/package/
         env:
-          PACKAGE_FILE: ${{ needs.build.outputs.package }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          sha256sum --check SHA256SUMS
-          npm publish "./$PACKAGE_FILE" --access public --provenance --ignore-scripts
+          release_notes=$(cat <<EOF
+          Agents Dashboard показывает работу Codex, Claude Code и Cursor в одном проекте. Live отображает активность, записи позволяют разбирать взаимодействия по шагам. Для просмотра используются локальные журналы клиентов.
+
+          Нужны Node.js 18.20 или новее и npm. Рекомендуется поддерживаемая LTS-версия Node.js. Аккаунт npmjs не требуется.
+
+          Установка этой версии
+          \`\`\`sh
+          npm install -g https://github.com/$GITHUB_REPOSITORY/releases/download/$RELEASE_TAG/agents-dashboard.tgz
+          cd /path/to/project
+          agents-dashboard
+          \`\`\`
+
+          Файл SHA256SUMS содержит контрольную сумму архива. Лицензия MIT включена в пакет.
+          EOF
+          )
+          gh release create "$RELEASE_TAG" agents-dashboard.tgz SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
+            --title "Agents Dashboard $RELEASE_TAG" --notes "$release_notes" --latest

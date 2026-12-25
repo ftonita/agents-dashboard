@@ -32,5 +32,9 @@
       "types": "./dist/knowledge.d.ts",
       "import": "./dist/knowledge.js"
     }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ftonita/agents-playground.git"
   }
 }

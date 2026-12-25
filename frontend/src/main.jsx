@@ -907,7 +907,7 @@ function App() {
   }, []);
   return (
     <main className="app-frame">
-      <span className="rail-logo" title="Agents Office">
+      <span className="rail-logo" title="Agents Dashboard">
         <SignalMark />
       </span>
       <nav
@@ -1003,7 +1003,7 @@ function App() {
               <SignalMark />
             </span>
             <div>
-              <span className="eyebrow">Agents Office</span>
+              <span className="eyebrow">Agents Dashboard</span>
               <h1>{tab === "live" ? "Обзор сессии" : "Библиотека записей"}</h1>
               <p>
                 Наблюдайте за работой агентов и исследуйте их взаимодействия.

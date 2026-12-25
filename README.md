@@ -1,6 +1,10 @@
-# Agents Office
+# Agents Dashboard
 
-Локальный дашборд активности Codex, Claude Code и Cursor на TypeScript, Node.js и React. Монитор читает файлы журналов и конфигурацию текущей рабочей области, обновляет страницу каждую секунду. Для работы монитора нужны Node.js 18.20 или новее и npm. Для новой установки рекомендуется актуальная поддерживаемая LTS-версия Node.js.
+Agents Dashboard показывает на одной доске, как Codex, Claude Code и Cursor работают в текущем проекте. В Live можно следить за действиями агентов, а в «Записях» — пошагово разбирать их взаимодействия.
+
+Дашборд раз в секунду читает локальные журналы и конфигурацию проекта. Он не управляет агентами и не меняет их журналы. Для просмотра не нужны трекеры задач, внешние сервисы или API-ключи.
+
+Для работы монитора нужны Node.js 18.20 или новее и npm. Для новой установки рекомендуется актуальная поддерживаемая LTS-версия Node.js.
 
 ## Запуск из исходников
 
@@ -11,10 +15,10 @@ npm run build
 npm start -- --no-browser
 ```
 
-Монитор доступен по http://127.0.0.1:8000. При запуске без `--no-browser` CLI открывает браузер. Команда `node /path/to/agents-office/dist/cli.js` наблюдает рабочую область, из которой запущена. Python для веб-монитора не нужен.
+Монитор доступен по http://127.0.0.1:8000. При запуске без `--no-browser` CLI открывает браузер. Команда `node /path/to/agents-playground/dist/cli.js` наблюдает рабочую область, из которой запущена. Python для веб-монитора не нужен.
 
 ```sh
-node /path/to/agents-office/dist/cli.js --port 8123 --no-browser
+node /path/to/agents-playground/dist/cli.js --port 8123 --no-browser
 ```
 
 Порт можно задать в текущем проекте через `office.toml`. Аргумент `--port` имеет приоритет. Занятый порт завершает запуск с ошибкой, существующий процесс продолжает работать.
@@ -30,18 +34,18 @@ port = 8000
 
 ```sh
 npm pack
-npm install -g ./agents-office-0.2.0.tgz
+npm install -g ./agents-dashboard-0.2.0.tgz
 cd /path/to/workspace
-agents-office
+agents-dashboard
 ```
 
-Для временной установки из архива без изменения глобального окружения:
+Для временной установки из архива без изменения глобального окружения используйте следующую команду.
 
 ```sh
-npm exec --package=/absolute/path/agents-office-0.2.0.tgz -- agents-office --no-browser
+npm exec --package=/absolute/path/agents-dashboard-0.2.0.tgz -- agents-dashboard --no-browser
 ```
 
-Имя `agents-office` в реестре не зарезервировано. До публикации команда `npx agents-office` может установить другой пакет, поэтому используйте локальный архив.
+Пакет `agents-dashboard` ещё не опубликован и имя в реестре не зарезервировано. Для установки используйте локальный архив. Команда `npx agents-dashboard` станет доступна для этого проекта после публикации.
 
 ## Источники данных
 
@@ -56,14 +60,14 @@ npm exec --package=/absolute/path/agents-office-0.2.0.tgz -- agents-office --no-
 Для Cursor без пути рабочей области в записях задайте `OFFICE_CURSOR_PROJECT` с одним именем каталога из `~/.cursor/projects`. Кодированное имя пути не используется для автоматического сопоставления проектов.
 
 ```sh
-OFFICE_CURSOR_PROJECT=my-workspace agents-office
+OFFICE_CURSOR_PROJECT=my-workspace agents-dashboard
 ```
 
 В PowerShell:
 
 ```powershell
 $env:OFFICE_CURSOR_PROJECT = "my-workspace"
-agents-office
+agents-dashboard
 ```
 
 Привязка относится к процессу монитора и не читается из репозитория. Пути, `.` и `..` отклоняются. Явный чужой `cwd` в журнале исключает сессию и при заданной привязке.
@@ -96,7 +100,7 @@ npm run build
 После локальной установки версии 0.2.0 доступен экспорт с типами TypeScript. SDK синхронно добавляет одну строку в `.runtime/retrieval.jsonl` выбранного workspace. Текст, неизвестные поля и произвольные объекты отбрасываются. Передавайте безопасные непрозрачные идентификаторы, без секретов, имён людей, текста запросов или содержимого документов.
 
 ```js
-import { trackRetrieval } from 'agents-office';
+import { trackRetrieval } from 'agents-dashboard';
 trackRetrieval(process.cwd(), {
   id: 'request-001', // Reuse the operation ID to prevent duplicate measurements.
   client: 'other',
@@ -118,7 +122,7 @@ trackRetrieval(process.cwd(), {
 ### Необязательный OTLP
 
 ```sh
-agents-office --otlp --no-browser
+agents-dashboard --otlp --no-browser
 ```
 
 Флаг включает `POST /v1/traces` на том же loopback-порту. Поддерживается только [OTLP HTTP JSON](https://opentelemetry.io/docs/specs/otlp/) с `Content-Type: application/json`, до 128 КиБ и 200 spans на запрос. Protobuf, gzip и внешние подключения не поддерживаются. Без флага маршрут закрыт. Host должен быть локальным, Origin при наличии должен совпасть с адресом сервера. Клиент должен отправлять только telemetry retrieval и безопасные идентификаторы.

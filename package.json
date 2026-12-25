@@ -1,14 +1,14 @@
 {
-  "name": "agents-office",
+  "name": "agents-dashboard",
   "version": "0.2.0",
-  "description": "Local file activity dashboard for coding agents",
+  "description": "Local dashboard for viewing Codex, Claude Code and Cursor activity in one project",
   "type": "module",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=18.20"
   },
   "bin": {
-    "agents-office": "dist/cli.js"
+    "agents-dashboard": "dist/cli.js"
   },
   "files": [
     "dist/"

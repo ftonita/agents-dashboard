@@ -320,7 +320,10 @@ test("server serves build, isolates host and routes, updates without requests", 
 test("CLI help, invalid options and occupied port preserve existing listener", async () => {
   const root = fixture(),
     cli = fileURLToPath(new URL("../dist/cli.js", import.meta.url));
-  assert.equal((await run([cli, "--help"], root)).code, 0);
+  const help = await run([cli, "--help"], root);
+  assert.equal(help.code, 0);
+  assert.match(help.out, /^Usage: agents-dashboard /);
+  assert.match(help.out, /Codex, Claude Code and Cursor/);
   assert.equal((await run([cli, "--port", "0"], root)).code, 1);
   const server = http.createServer((req, res) => res.end("existing"));
   const port = await listen(server);

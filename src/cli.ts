@@ -47,7 +47,7 @@ async function main() {
   const args = argumentsFor(process.argv.slice(2));
   if (args.help) {
     console.log(
-      "Usage: agents-office [--port 8000] [--no-browser] [--otlp]\nObserve coding-agent files in the current workspace.",
+      "Usage: agents-dashboard [--port 8000] [--no-browser] [--otlp]\nView Codex, Claude Code and Cursor activity in the current project.",
     );
     return;
   }
@@ -65,7 +65,7 @@ async function main() {
   });
   server.listen(port, "127.0.0.1", () => {
     const url = `http://127.0.0.1:${port}`;
-    console.log(`Workspace ${monitor.root}\nOffice ${url}`);
+    console.log(`Workspace ${monitor.root}\nAgents Dashboard ${url}`);
     if (args.browser) openBrowser(url);
   });
   for (const signal of ["SIGINT", "SIGTERM"] as const)

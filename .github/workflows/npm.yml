@@ -57,7 +57,7 @@ jobs:
 
   publish:
     needs: build
-    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'ftonita/agents-playground'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'ftonita/agents-dashboard'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     environment: npm

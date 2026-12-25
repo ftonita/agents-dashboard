@@ -112,8 +112,8 @@ import {formatSessionDate, sessionDate, sessionLabels, workspaceName} from '../f
 test('session names retain Unicode workspace and local creation date without exposing IDs',()=>{
  const created = new Date(2026, 11, 25, 12, 34, 56).toISOString();
  const entry={id:'private-session-id',client:'codex',created_at:created,last_seen:'2027-01-01'};
- const labels=sessionLabels([entry],'agents-playground');
- assert.equal(labels.get(entry.id),'agents-playground — 25.12.2026 12:34:56 · Codex');
+ const labels=sessionLabels([entry],'agents-dashboard');
+ assert.equal(labels.get(entry.id),'agents-dashboard — 25.12.2026 12:34:56 · Codex');
  assert.equal(Array.from(workspaceName('😀'.repeat(35))).length,28);
  assert.equal(workspaceName('😀'.repeat(35)),'😀'.repeat(27)+'…');
  assert.equal(workspaceName('data'),'data');

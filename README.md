@@ -15,10 +15,10 @@ npm run build
 npm start -- --no-browser
 ```
 
-Монитор доступен по http://127.0.0.1:8000. При запуске без `--no-browser` CLI открывает браузер. Команда `node /path/to/agents-playground/dist/cli.js` наблюдает рабочую область, из которой запущена. Python для веб-монитора не нужен.
+Монитор доступен по http://127.0.0.1:8000. При запуске без `--no-browser` CLI открывает браузер. Команда `node /path/to/agents-dashboard/dist/cli.js` наблюдает рабочую область, из которой запущена. Python для веб-монитора не нужен.
 
 ```sh
-node /path/to/agents-playground/dist/cli.js --port 8123 --no-browser
+node /path/to/agents-dashboard/dist/cli.js --port 8123 --no-browser
 ```
 
 Порт можно задать в текущем проекте через `office.toml`. Аргумент `--port` имеет приоритет. Занятый порт завершает запуск с ошибкой, существующий процесс продолжает работать.
@@ -55,7 +55,7 @@ Workflow `.github/workflows/npm.yml` запускается для pull request,
 
 Для первой публикации настройте GitHub environment `npm`. Рекомендуется включить обязательное подтверждение и разрешить deployment только для тегов `v*`. Добавьте в environment секрет `NPM_TOKEN` с короткоживущим granular publish-токеном вашего npm-аккаунта и разрешением автоматической публикации при 2FA. Для нового имени токен должен разрешать создание пакета, заранее выбрать отсутствующий пакет в его разрешениях нельзя. Альтернативный первый выпуск можно выполнить интерактивно через `npm login` и `npm publish ./agents-dashboard-0.2.0.tgz --access public`.
 
-Затем в настройках пакета npm добавьте [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) для GitHub Actions с владельцем `ftonita`, репозиторием `agents-playground`, workflow `npm.yml` и environment `npm`. Разрешите действие `npm publish`. Первый успешный OIDC-выпуск нужно выполнить в течение двух дней после создания Trusted Publisher. После проверки OIDC удалите секрет `NPM_TOKEN` и отзовите bootstrap-токен. Последующие публикации используют OIDC без постоянного токена. Workflow использует Node.js 24 с npm 11.5.1 или новее. Пакет распространяется по [лицензии MIT](LICENSE).
+Затем в настройках пакета npm добавьте [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) для GitHub Actions с владельцем `ftonita`, репозиторием `agents-dashboard`, workflow `npm.yml` и environment `npm`. Разрешите действие `npm publish`. Первый успешный OIDC-выпуск нужно выполнить в течение двух дней после создания Trusted Publisher. После проверки OIDC удалите секрет `NPM_TOKEN` и отзовите bootstrap-токен. Последующие публикации используют OIDC без постоянного токена. Workflow использует Node.js 24 с npm 11.5.1 или новее. Пакет распространяется по [лицензии MIT](LICENSE).
 
 После изменения версии и проверки коммита в `main` создайте соответствующий тег. Для текущей версии команды имеют следующий вид.
 

@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "description": "Local dashboard for viewing Codex, Claude Code and Cursor activity in one project",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=18.20"
   },

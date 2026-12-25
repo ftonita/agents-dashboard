@@ -12,7 +12,7 @@ const files = execFileSync("tar", ["-tzf", archive], { encoding: "utf8" }).trim(
 for (const file of files) {
   assert.equal(path.posix.normalize(file), file, `Non-canonical archive path: ${file}`);
   assert.ok(
-    ["package/package.json", "package/README.md"].includes(file) ||
+    ["package/package.json", "package/README.md", "package/LICENSE"].includes(file) ||
       /^package\/dist\/[\w./-]+\.(?:js|d\.ts|html|css)$/.test(file),
     `Unexpected archive file: ${file}`,
   );
@@ -21,10 +21,18 @@ for (const file of files) {
 for (const file of ["dist/cli.js", "dist/knowledge.js", "dist/knowledge.d.ts", "dist/web/index.html"]) {
   assert.ok(files.includes(`package/${file}`), `Missing ${file}`);
 }
+assert.ok(files.includes("package/LICENSE"), "Missing LICENSE");
+assert.deepEqual(
+  execFileSync("tar", ["-xOf", archive, "package/LICENSE"]),
+  fs.readFileSync(new URL("../LICENSE", import.meta.url)),
+  "Archive license differs from the repository",
+);
 assert.ok(files.some((file) => /^package\/dist\/web\/assets\/.+\.js$/.test(file)));
 assert.ok(files.some((file) => /^package\/dist\/web\/assets\/.+\.css$/.test(file)));
 const manifest = JSON.parse(execFileSync("tar", ["-xOf", archive, "package/package.json"], { encoding: "utf8" }));
 assert.equal(manifest.name, "agents-dashboard");
+assert.equal(expected.license, "MIT");
+assert.equal(manifest.license, "MIT");
 assert.equal(manifest.version, expected.version);
 assert.equal(manifest.bin["agents-dashboard"], "dist/cli.js");
 assert.equal(manifest.repository.url, expected.repository.url);
